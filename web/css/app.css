@@ -552,10 +552,6 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
 .feature .ico { display: block; }
 .feature .ico svg { width: 20px; height: 20px; }
 
-/* capital Z from Pirata One (OFL): the blackletter "Z" in the main font reads like a 3 */
-@font-face { font-family: "LF Gothic Z"; src: url("/fonts/pirata.woff2") format("woff2"); font-display: swap; }
-.credit-t b.sig .z { font-family: "LF Gothic Z", "LF Gothic", serif; font-size: 1.08em; margin-right: .5px; }
-
 /* footer credit: a light streak (blue → violet → pink → amber) that keeps running around the pill border */
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .credit { position: relative; isolation: isolate; border-radius: 999px; padding: 7px 8px 7px 7px; }
@@ -570,3 +566,39 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
 }
 @keyframes spin-ring { to { --spin: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .credit::before { animation: none; } }
+
+/* name: full gothic, white with dark shading */
+.credit-t b.sig { background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #e4e4e8 70%, #f7f7f8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: .35px rgba(0, 0, 0, .6); }
+
+/* hero tag line: three small capsules */
+.hero .eyebrow { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.hero .eyebrow span { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .025); color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: .12em; }
+
+/* ================================================================ CAPSULES
+   Every button is a pill with a faint stroke. On hover the same running light as the footer credit circles it. */
+.btn, .btn-primary, .chip, .icon-btn, .tab, .seg button, .paste .ghost, .top-search button, .row .dl, .row .fmts a,
+.container-pick button, .tools-nav a, .err-card .acts a, .job-actions .btn {
+  position: relative; border-radius: 999px; }
+.btn, .chip, .icon-btn, .paste .ghost, .top-search button, .row .dl, .row .fmts a, .container-pick button, .tools-nav a {
+  border: 1px solid rgba(255, 255, 255, .09); }
+.btn-primary { border: 1px solid rgba(255, 255, 255, .14); }
+.tabs, .seg, .top-search, .paste { border-radius: 999px; }
+.tab, .seg button { border: 1px solid transparent; }
+.tab.on, .seg button.on { border-color: rgba(255, 255, 255, .09); }
+.btn::after, .btn-primary::after, .chip::after, .icon-btn::after, .tab::after, .seg button::after, .paste .ghost::after,
+.top-search button::after, .row .dl::after, .row .fmts a::after, .container-pick button::after, .tools-nav a::after,
+.err-card .acts a::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--spin), transparent 0deg 200deg, #2f6bff 250deg, #7c5cff 290deg,
+    #e0409a 320deg, #f5a03a 345deg, transparent 360deg); opacity: 0; transition: opacity .25s;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin-ring 2.4s linear infinite paused;
+}
+.btn:hover::after, .btn-primary:hover::after, .chip:hover::after, .icon-btn:hover::after, .tab:hover::after,
+.seg button:hover::after, .paste .ghost:hover::after, .top-search button:hover::after, .row .dl:hover::after,
+.row .fmts a:hover::after, .container-pick button:hover::after, .tools-nav a:hover::after, .err-card .acts a:hover::after {
+  opacity: 1; animation-play-state: running; }
+.chip:not(a):not(.try)::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .btn::after, .btn-primary::after, .chip::after, .icon-btn::after, .tab::after { animation: none; } }

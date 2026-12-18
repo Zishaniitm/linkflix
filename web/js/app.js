@@ -128,7 +128,7 @@ function renderHome() {
   const hist = recents.all();
   view.innerHTML = `
   <section class="hero">
-    <span class="eyebrow"><i></i> Free · no sign-up · 1,700+ sites</span>
+    <span class="eyebrow"><span>FREE</span><span>NO SIGN-UP</span><span>1,700+ SITES</span></span>
     <h1>${esc(PAGE.h1 || "Paste any link.")}<br><span>${esc(PAGE.accent || "Watch it. Save it.")}</span></h1>
     <p class="sub">${esc(PAGE.sub || "YouTube, Instagram, TeraBox, X, Facebook and 1,700+ more sites. Verified in seconds, streamed in HD with a pro player, converted or downloaded in the exact quality you want.")}</p>
     <form class="paste" id="pasteForm" autocomplete="off">
