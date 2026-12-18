@@ -7,6 +7,25 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv(path: Path) -> None:
+    """Reads KEY=value lines from a local .env file (git-ignored) without overriding real env vars."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k and v:
+            os.environ.setdefault(k, v)
+
+
+_load_dotenv(ROOT / ".env")
 WEB_DIR = ROOT / "web"
 # Where private/runtime data lives (cookies, settings, stats, downloads). Mount this as a volume on a server.
 DATA_DIR = Path(os.environ.get("LINKFLIX_DATA", ROOT))
@@ -53,6 +72,9 @@ MAX_PIPES = int(os.environ.get("LINKFLIX_MAX_STREAMS", "12" if PUBLIC else "40")
 
 # AI (optional). Summary needs ANTHROPIC_API_KEY; speech-to-text needs `pip install faster-whisper`.
 AI_MODEL = os.environ.get("LINKFLIX_AI_MODEL", "claude-opus-5-5")
+# Gemini (Google AI Studio key). When set it is used for summaries ahead of Claude.
+GEMINI_KEY = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+GEMINI_MODEL = os.environ.get("LINKFLIX_GEMINI_MODEL", "gemini-flash-latest")  # alias that follows Google's newest Flash
 AI_PER_HOUR = int(os.environ.get("LINKFLIX_AI_PER_HOUR", "10" if PUBLIC else "200"))
 WHISPER_MODEL = os.environ.get("LINKFLIX_WHISPER_MODEL", "base")
 WHISPER_MAX_MINUTES = float(os.environ.get("LINKFLIX_WHISPER_MAX_MIN", "20" if PUBLIC else "180"))

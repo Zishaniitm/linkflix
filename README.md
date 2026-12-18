@@ -27,7 +27,7 @@ If a site stops working, run **`update.bat`**. Sites change often, and updating 
 | Player | Title bar, seek bar (buffer, hover time, chapter marks, drag), quality, speed 0.25–4×, subtitles (with size/background), volume boost to 200%, aspect/zoom, loop, snapshot (PNG), PiP, fullscreen, resume where you left off, media keys |
 | Downloads & converter | MP4/MKV in every resolution. Convert to MP3 320/192/128, M4A, OPUS, WAV or FLAC. Subtitles as SRT, VTT or TXT. Queue with live progress, speed and ETA, plus cancel and delete |
 | Transcript | Searchable transcript under the player. Click a line to jump there; it follows the video. Copy it or save as TXT (with/without timestamps), SRT or VTT |
-| AI | **Speech-to-text** (faster-whisper, free, on your CPU) for videos without captions; the result also works as subtitles. **AI summary** (Claude) with a TL;DR, key points and a clickable timestamped outline, in English or Hindi |
+| AI | **Speech-to-text** (faster-whisper, free, on your CPU) for videos without captions; the result also works as subtitles. **AI summary** (Gemini, or Claude) with a TL;DR, key points and a clickable timestamped outline, in English or Hindi |
 | SEO | 19 keyword landing pages (`/terabox-video-player`, `/youtube-to-mp3`…), FAQ structured data, sitemap, robots.txt, Open Graph image, web-app manifest, gzip |
 | Public hosting | Public mode: owner token for accounts/settings, per-visitor downloads, auto-delete, rate limits, stream cap, built-in traffic stats. See **[DEPLOY.md](DEPLOY.md)** |
 | Accounts | Accounts page: upload cookies from a **dummy account** (Instagram, Facebook, TikTok, X, Reddit, Vimeo, Pinterest, TeraBox…). No passwords. Shows connected/expired status per site |
@@ -89,7 +89,7 @@ server/  config.py      settings, ffmpeg/node discovery
          downloads.py   download manager (queue, progress, persistence)
          accounts.py    cookie import (Netscape/JSON), per-site status, proxy setting
          terabox.py     TeraBox share-link resolver
-         ai.py          AI summary (Claude) + speech-to-text (faster-whisper)
+         ai.py          AI summary (Gemini / Claude) + speech-to-text (faster-whisper)
          seo.py         landing pages, structured data, sitemap, robots.txt
          stats.py       cookie-free traffic counter
          main.py        API routes + serves web/

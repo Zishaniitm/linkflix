@@ -1,7 +1,7 @@
 """Optional AI features.
 
-* Summary: Claude reads the transcript and writes a TL;DR, key points and a timestamped outline.
-  Needs ANTHROPIC_API_KEY (or an `ant auth login` profile) and the `anthropic` package.
+* Summary: an LLM reads the transcript and writes a TL;DR, key points and a timestamped outline.
+  Uses Gemini when GEMINI_API_KEY is set, otherwise Claude (ANTHROPIC_API_KEY + the `anthropic` package).
 * Speech-to-text: when a video has no captions, faster-whisper turns its audio into a transcript
   on this machine (free, no API). Needs `pip install faster-whisper`.
 
@@ -34,15 +34,20 @@ MAX_TRANSCRIPT_CHARS = 600_000  # ~150k tokens; longer transcripts are refused r
 
 
 # ------------------------------------------------------------------ availability
+def summary_provider() -> str | None:
+    if config.GEMINI_KEY:
+        return "gemini"
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("LINKFLIX_AI_SUMMARY") == "1":
+        try:
+            import anthropic  # noqa: F401
+        except ImportError:
+            return None
+        return "claude"
+    return None
+
+
 def summary_available() -> bool:
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-            or os.environ.get("LINKFLIX_AI_SUMMARY") == "1"):
-        return False
-    try:
-        import anthropic  # noqa: F401
-    except ImportError:
-        return False
-    return True
+    return summary_provider() is not None
 
 
 def whisper_available() -> bool:
@@ -75,7 +80,7 @@ class HourlyLimit:
 limit = HourlyLimit(config.AI_PER_HOUR)
 
 
-# ------------------------------------------------------------------ summary (Claude)
+# ------------------------------------------------------------------ summary (Gemini or Claude)
 _summaries: OrderedDict[tuple, str] = OrderedDict()
 _client = None
 
@@ -116,6 +121,59 @@ def summarize(media: Media, cues: list, lang_key: str, out_lang: str) -> str:
     prompt = (f"Video title: {title}\nChannel: {media.info.get('uploader') or 'unknown'}\n\n"
               f"<transcript>\n{text}</transcript>\n\nWrite the summary in {language}.")
 
+    out = _ask_gemini(prompt) if summary_provider() == "gemini" else _ask_claude(prompt)
+    if not out:
+        raise AppError("ai_empty", "The AI returned an empty summary.", "Try again.", 502)
+    _summaries[key] = out
+    while len(_summaries) > 300:
+        _summaries.popitem(last=False)
+    return out
+
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _ask_gemini(prompt: str) -> str:
+    import httpx
+
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.4, "thinkingConfig": {"thinkingLevel": "low"}},
+    }
+    url = GEMINI_URL.format(model=config.GEMINI_MODEL)
+    headers = {"x-goog-api-key": config.GEMINI_KEY}
+    try:
+        with httpx.Client(timeout=180) as c:
+            r = c.post(url, json=body, headers=headers)
+            if r.status_code == 400 and "thinking" in r.text.lower():  # older models don't take thinkingLevel
+                body["generationConfig"].pop("thinkingConfig")
+                r = c.post(url, json=body, headers=headers)
+    except httpx.HTTPError:
+        raise AppError("ai_offline", "Couldn't reach the AI service.", "Check the server's internet connection.", 502)
+    if r.status_code in (401, 403):
+        raise AppError("ai_auth", "The AI service isn't set up correctly on this server.",
+                       "The site owner needs to set a valid GEMINI_API_KEY.", 503)
+    if r.status_code == 429:
+        raise AppError("ai_busy", "The AI service is busy right now.", "Try again in a minute.", 503)
+    if r.status_code >= 400:
+        try:
+            msg = r.json()["error"]["message"]
+        except (ValueError, KeyError, TypeError):
+            msg = r.text
+        log.warning("Gemini summary failed (%s): %s", r.status_code, msg[:300])
+        raise AppError("ai_failed", "The AI summary failed.", msg[:160], 502)
+    data = r.json()
+    if data.get("promptFeedback", {}).get("blockReason"):
+        raise AppError("ai_refused", "The AI declined to summarize this video.", status=422)
+    cand = (data.get("candidates") or [{}])[0]
+    if cand.get("finishReason") in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "RECITATION"):
+        raise AppError("ai_refused", "The AI declined to summarize this video.", status=422)
+    parts = (cand.get("content") or {}).get("parts") or []
+    return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+
+
+def _ask_claude(prompt: str) -> str:
     import anthropic
 
     try:
@@ -138,16 +196,9 @@ def summarize(media: Media, cues: list, lang_key: str, out_lang: str) -> str:
         raise AppError("ai_failed", "The AI summary failed.", str(exc.message)[:160], 502)
     except anthropic.APIConnectionError:
         raise AppError("ai_offline", "Couldn't reach the AI service.", "Check the server's internet connection.", 502)
-
     if resp.stop_reason == "refusal":
         raise AppError("ai_refused", "The AI declined to summarize this video.", status=422)
-    out = "".join(b.text for b in resp.content if b.type == "text").strip()
-    if not out:
-        raise AppError("ai_empty", "The AI returned an empty summary.", "Try again.", 502)
-    _summaries[key] = out
-    while len(_summaries) > 300:
-        _summaries.popitem(last=False)
-    return out
+    return "".join(b.text for b in resp.content if b.type == "text").strip()
 
 
 # ------------------------------------------------------------------ speech-to-text (faster-whisper)

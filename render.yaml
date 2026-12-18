@@ -20,8 +20,10 @@ services:
         sync: false                  # optional: base64 of a dummy account's cookies.txt (see DEPLOY.md)
       - key: LINKFLIX_PROXY
         sync: false                  # optional: http://user:pass@host:port
+      - key: GEMINI_API_KEY
+        sync: false                  # AI summaries (Google AI Studio key); paste it in Dashboard -> Environment
       - key: ANTHROPIC_API_KEY
-        sync: false                  # optional: AI summaries
+        sync: false                  # optional alternative to Gemini
       - key: LINKFLIX_GOOGLE_VERIFY
         sync: false
       - key: LINKFLIX_GA_ID

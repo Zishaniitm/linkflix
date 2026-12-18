@@ -48,7 +48,7 @@ All settings are listed in [.env.example](.env.example).
 
 ```bash
 git clone https://github.com/<you>/linkflix.git && cd linkflix
-cp .env.example .env        # edit: ADMIN_TOKEN, SITE_URL, analytics, ANTHROPIC_API_KEY
+cp .env.example .env        # edit: ADMIN_TOKEN, SITE_URL, analytics, GEMINI_API_KEY
 mkdir -p data
 DOMAIN=your-domain.com docker compose up -d --build
 ```
@@ -83,7 +83,7 @@ The free plan sleeps after 15 minutes without visitors, and the next visitor the
     ```
     Then paste it into the variable. You can combine several sites in one cookies.txt.
   - `LINKFLIX_PROXY`: e.g. `http://user:pass@host:port`.
-- **Memory.** 512 MB RAM. AI speech-to-text is left out; AI summary works if you set `ANTHROPIC_API_KEY`.
+- **Memory.** 512 MB RAM. AI speech-to-text is left out; AI summary works if you set `GEMINI_API_KEY` in Environment.
 - **YouTube on cloud IPs.** YouTube often answers cloud servers with "confirm you're not a bot". Fix it with a dummy Google account's cookies (`LINKFLIX_COOKIES_B64`) or a residential proxy.
 - **Paid option.** If the site grows, the paid **Starter** plan (~$7/month) never sleeps, has more power, and can add a persistent disk.
 
@@ -158,7 +158,7 @@ A good free combination is Search Console + Cloudflare Web Analytics + the built
 
 ## 6. AI features
 
-- **AI summary.** Create an API key at console.anthropic.com, then set `ANTHROPIC_API_KEY`. It is billed per use (roughly a few cents per long video). `LINKFLIX_AI_PER_HOUR` limits how often each visitor can use it.
+- **AI summary.** Create a key at [aistudio.google.com](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` (locally in `.env`, on Render under Environment). It uses `gemini-flash-latest`, which follows Google's newest Flash model; change it with `LINKFLIX_GEMINI_MODEL`. Claude still works instead: leave Gemini unset and set `ANTHROPIC_API_KEY`. Never commit a key to GitHub. `LINKFLIX_AI_PER_HOUR` limits how often each visitor can use it.
 - **AI speech-to-text** for videos without captions runs free on your own CPU. Install it with:
   ```powershell
   pip install -r requirements-ai.txt
