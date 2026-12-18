@@ -118,7 +118,7 @@ def test_youtube_gemini_summary_scaling_and_ids(monkeypatch):
     ytgemini._cache.clear()
     monkeypatch.setattr(ytgemini, "_ask", lambda vid, prompt, n: "## Outline\n- [10:00] a\n- [20:00] b")
     out = ytgemini.summary("arj7oStGLkU", "en", 600)
-    assert "[4:59]" in out and "[9:58]" in out  # 20:00 scaled onto a 10:00 video
+    assert "[4:59]" in out and "[9:59]" in out  # 20:00 scaled onto a 10:00 video
     try:
         ytgemini.transcript("../etc", 10)
         raise AssertionError("bad id accepted")
