@@ -4,7 +4,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "img"
-A, B = (255, 61, 90), (255, 138, 61)
+A, B = (47, 128, 255), (106, 168, 255)
+BG, EDGE = (13, 14, 16), (42, 44, 49)
 
 
 def gradient(w, h):
@@ -19,13 +20,11 @@ def gradient(w, h):
 
 def logo(size):
     s = size * 4  # draw big, scale down = smooth edges
-    mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, s - 1, s - 1), radius=s // 4, fill=255)
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    img.paste(gradient(s, s), (0, 0), mask)
     d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * .22), fill=BG, outline=EDGE, width=max(2, s // 40))
     u = s / 64
-    d.polygon([(25 * u, 18.5 * u), (25 * u, 45.5 * u), (47.5 * u, 32 * u)], fill="white")
+    d.polygon([(25 * u, 18.5 * u), (25 * u, 45.5 * u), (47.5 * u, 32 * u)], fill=A)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -40,21 +39,20 @@ def font(name, size):
 
 def og():
     w, h = 1200, 630
-    img = Image.new("RGB", (w, h), (11, 11, 16))
-    glow = Image.new("RGB", (w, h), (11, 11, 16))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse((700, -250, 1400, 450), fill=(120, 30, 50))
-    gd.ellipse((-200, 380, 500, 900), fill=(90, 45, 20))
-    img = Image.blend(img, glow.filter(ImageFilter.GaussianBlur(120)), 1.0)
+    img = Image.new("RGB", (w, h), (8, 9, 10))
+    glow = Image.new("RGB", (w, h), (8, 9, 10))
+    ImageDraw.Draw(glow).ellipse((650, -300, 1350, 350), fill=(18, 50, 110))
+    img = Image.blend(img, glow.filter(ImageFilter.GaussianBlur(140)), 1.0)
     img.paste(logo(120), (80, 80), logo(120))
     d = ImageDraw.Draw(img)
-    d.text((222, 98), "Link", font=font("C:/Windows/Fonts/segoeuib.ttf", 72), fill="white")
-    lw = d.textlength("Link", font=font("C:/Windows/Fonts/segoeuib.ttf", 72))
-    d.text((222 + lw, 98), "Flix", font=font("C:/Windows/Fonts/segoeuib.ttf", 72), fill=B)
+    bold = font("C:/Windows/Fonts/segoeuib.ttf", 72)
+    d.text((222, 98), "Link", font=bold, fill="white")
+    d.text((222 + d.textlength("Link", font=bold), 98), "Flix", font=bold, fill=A)
     d.text((80, 260), "Paste any video link.", font=font("C:/Windows/Fonts/segoeuib.ttf", 66), fill="white")
-    d.text((80, 345), "Watch · Download · MP3 · Transcript", font=font("C:/Windows/Fonts/segoeuib.ttf", 50), fill=A)
+    d.text((80, 345), "Watch · Download · MP3 · Transcript", font=font("C:/Windows/Fonts/segoeuib.ttf", 50), fill=(140, 140, 150))
+    d.line((80, 440, 200, 440), fill=A, width=3)
     d.text((80, 470), "YouTube · Instagram · TeraBox · X · Facebook · TikTok · 1,700+ sites",
-           font=font("C:/Windows/Fonts/segoeui.ttf", 32), fill=(170, 170, 185))
+           font=font("C:/Windows/Fonts/segoeui.ttf", 32), fill=(120, 120, 130))
     img.save(OUT / "og.png", optimize=True)
 
 

@@ -281,7 +281,7 @@ def _hero(page: dict | None) -> str:
     accent = E(page["accent"]) if page else "Watch it. Save it."
     sub = E(page["sub"]) if page else ("YouTube, Instagram, TeraBox, X, Facebook and 1,700+ more sites. Verified in seconds, "
                                        "streamed in HD with a pro player, converted or downloaded in the exact quality you want.")
-    return f"""<section class="hero"><span class="eyebrow"><i></i> Streams, downloads &amp; AI transcripts from 1,700+ sites</span>
+    return f"""<section class="hero"><span class="eyebrow"><i></i> Free · no sign-up · 1,700+ sites</span>
     <h1>{h1}<br><span>{accent}</span></h1><p class="sub">{sub}</p>
     <form class="paste"><span class="lead"></span><input placeholder="Paste a video link here…" aria-label="Video link"><button class="btn-primary" type="button">Play</button></form></section>"""
 

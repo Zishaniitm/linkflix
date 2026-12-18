@@ -28,7 +28,7 @@
 
 /* center */
 .lfp .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 84px; height: 84px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(255, 61, 90, .92); box-shadow: 0 10px 40px rgba(255, 61, 90, .5); transition: transform .15s, opacity .2s; }
+  display: grid; place-items: center; background: rgba(47, 128, 255, .92); box-shadow: 0 10px 40px rgba(47, 128, 255, .5); transition: transform .15s, opacity .2s; }
 .lfp .big svg { width: 36px; height: 36px; margin-left: 4px; }
 .lfp .big:hover { transform: translate(-50%, -50%) scale(1.07); }
 .lfp.playing .big, .lfp.loading .big { opacity: 0; pointer-events: none; }
@@ -70,7 +70,7 @@
 .lfp .seek:hover .hov { opacity: 1; }
 .lfp .track .prog { position: absolute; left: 0; top: 0; bottom: 0; background: var(--grad); border-radius: 3px; }
 .lfp .track .knob { position: absolute; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #fff;
-  box-shadow: 0 0 0 4px rgba(255, 61, 90, .5); transform: scale(0); transition: transform .15s; }
+  box-shadow: 0 0 0 4px rgba(47, 128, 255, .5); transform: scale(0); transition: transform .15s; }
 .lfp .seek:hover .knob, .lfp .seek.drag .knob { transform: scale(1); }
 .lfp .track .chap { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(0, 0, 0, .8); }
 .lfp .tip { position: absolute; bottom: 26px; transform: translateX(-50%); background: rgba(15, 15, 22, .95); padding: 5px 9px; border-radius: 7px;

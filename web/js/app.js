@@ -33,7 +33,7 @@ const ICON = {
   stack: '<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   text: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 15.5h6M10 19h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
 };
 
 let player = null;
@@ -128,7 +128,7 @@ function renderHome() {
   const hist = recents.all();
   view.innerHTML = `
   <section class="hero">
-    <span class="eyebrow"><i></i> Streams, downloads &amp; AI transcripts from 1,700+ sites</span>
+    <span class="eyebrow"><i></i> Free · no sign-up · 1,700+ sites</span>
     <h1>${esc(PAGE.h1 || "Paste any link.")}<br><span>${esc(PAGE.accent || "Watch it. Save it.")}</span></h1>
     <p class="sub">${esc(PAGE.sub || "YouTube, Instagram, TeraBox, X, Facebook and 1,700+ more sites. Verified in seconds, streamed in HD with a pro player, converted or downloaded in the exact quality you want.")}</p>
     <form class="paste" id="pasteForm" autocomplete="off">
@@ -285,7 +285,7 @@ async function renderWatch(vid) {
 }
 
 function linkify(text) {
-  return esc(text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:#ff8a3d">${u}</a>`);
+  return esc(text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:#6aa8ff">${u}</a>`);
 }
 
 function renderMissing(e) {
@@ -361,7 +361,7 @@ function renderTools(m) {
   const shell = () => {
     root.innerHTML = `<div class="tools-head"><div class="tabs small">
       <button class="tab ${toolsTab === "tr" ? "on" : ""}" data-tt="tr">${ICON.text} Transcript</button>
-      <button class="tab ${toolsTab === "ai" ? "on" : ""}" data-tt="ai">${ICON.spark} AI summary</button></div></div>
+      <button class="tab ${toolsTab === "ai" ? "on" : ""}" data-tt="ai">${ICON.spark} Summary</button></div></div>
       <div class="tools-body" id="toolsBody"></div>`;
     root.querySelectorAll("[data-tt]").forEach((b) => b.onclick = () => { toolsTab = b.dataset.tt; shell(); });
     clearInterval(st.timer);
@@ -433,7 +433,7 @@ function renderTools(m) {
   const paintNoCaptions = () => {
     body().innerHTML = `<div class="tools-empty">${ICON.text}<b>This video has no captions.</b>
       ${features.ai_stt ? `<span>Let AI listen to it and write a transcript (takes about ${m.duration ? Math.max(1, Math.round(m.duration / 240)) : "a few"} min).</span>
-        <button class="btn-primary" id="sttGo">${ICON.spark} Generate transcript with AI</button>`
+        <button class="btn-primary" id="sttGo">${ICON.spark} Generate transcript</button>`
         : "<span>AI speech-to-text isn't installed on this server.</span>"}</div>`;
     const go = body().querySelector("#sttGo");
     if (go) go.onclick = () => startStt();
