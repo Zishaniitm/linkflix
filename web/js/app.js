@@ -104,6 +104,13 @@ async function openLink(url, { stepsEl, errEl, button } = {}) {
   } catch (e) {
     clearTimeout(t1);
     if (e.name === "AbortError") return;
+    // Our server can't fetch this YouTube video (YouTube limits cloud servers): play it with YouTube's own player.
+    const ytid = youtubeId(url);
+    if (ytid && ["yt_blocked", "login", "rate_limited", "extract_failed"].includes(e.code)) {
+      setStep(3);
+      location.hash = `#/yt/${ytid}`;
+      return;
+    }
     const failAt = ["invalid_url", "empty", "blocked_host", "dns"].includes(e.code) ? 0 : 1;
     setStep(failAt, "fail");
     if (errEl) {
@@ -117,6 +124,32 @@ async function openLink(url, { stepsEl, errEl, button } = {}) {
     if (button) button.disabled = false;
     if (extracting === ctrl) extracting = null;
   }
+}
+
+// ---------------------------------------------------------------- YouTube official player fallback
+function youtubeId(url) {
+  let u;
+  try { u = new URL(String(url).trim()); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m|music)\./, "");
+  let id = null;
+  if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+  else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    id = u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?#]+)/) || [])[1];
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+function renderYouTubeEmbed(id) {
+  document.body.classList.remove("home");
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { renderMissing(new ApiError("That isn't a valid YouTube link.")); return; }
+  const watch = `https://www.youtube.com/watch?v=${id}`;
+  view.innerHTML = `<div class="yt-embed">
+    <div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1"
+      title="YouTube video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <p class="yt-note">Playing with YouTube's own player. Downloads, transcripts and summaries aren't available for this video right now.</p>
+    <div class="vactions"><a class="btn" href="${watch}" target="_blank" rel="noopener noreferrer">${ICON.ext || ""} Open on YouTube</a>
+      <a class="btn" href="#/">← Back home</a></div></div>`;
 }
 
 function errorActions(e) {
@@ -660,6 +693,7 @@ function route() {
   if (!h.startsWith("#/watch/")) destroyPlayer();
   window.scrollTo(0, 0);
   if (h.startsWith("#/watch/")) renderWatch(h.slice(8));
+  else if (h.startsWith("#/yt/")) renderYouTubeEmbed(h.slice(5));
   else if (h === "#/list") renderPlaylist();
   else if (h === "#/accounts") renderAccounts(view, toast);
   else renderHome();
