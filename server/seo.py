@@ -250,7 +250,8 @@ def _template() -> str:
 def _contact_html() -> str:
     if config.CONTACT:
         return f'Contact: <a href="mailto:{E(config.CONTACT)}">{E(config.CONTACT)}</a>'
-    return "Contact the site owner through the project's GitHub page."
+    return ('Contact the site owner on GitHub: '
+            '<a href="https://github.com/Zishaniitm" rel="noopener me">github.com/Zishaniitm</a>.')
 
 
 def _analytics_head() -> str:

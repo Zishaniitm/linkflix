@@ -13,6 +13,9 @@ const SITES = [["YouTube", "youtube-video-downloader"], ["YouTube → MP3", "you
   ["M3U8 player", "m3u8-player"], ["Transcripts", "youtube-transcript"], ["AI summary", "ai-video-summarizer"], ["+1,700 more", ""]];
 let features = { ai_summary: false, ai_stt: false, admin: "open" };
 const featuresReady = api.health().then((h) => { features = h; return h; }).catch(() => features);
+// The page checks the server once on load; if a feature looked off (server restarted, key added since), ask again.
+const recheck = (name) => features[name] ? Promise.resolve(features)
+  : api.health().then((h) => { features = h; return h; }).catch(() => features);
 const SAMPLES = [
   { label: "Try: YouTube 4K", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" },
   { label: "Try: TED talk + subtitles", url: "https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity" },
@@ -434,7 +437,7 @@ function renderTools(m) {
     body().innerHTML = `<div class="tools-empty">${ICON.text}<b>This video has no captions.</b>
       ${features.ai_stt ? `<span>Let AI listen to it and write a transcript (takes about ${m.duration ? Math.max(1, Math.round(m.duration / 240)) : "a few"} min).</span>
         <button class="btn-primary" id="sttGo">${ICON.spark} Generate transcript</button>`
-        : "<span>AI speech-to-text isn't installed on this server.</span>"}</div>`;
+        : "<span>Automatic transcripts aren't available for this video right now.</span>"}</div>`;
     const go = body().querySelector("#sttGo");
     if (go) go.onclick = () => startStt();
   };
@@ -480,9 +483,10 @@ function renderTools(m) {
   let outLang = localStorage.getItem("lf.sumLang") || "en";
   const paintSummary = async () => {
     await featuresReady;
+    await recheck("ai_summary");
     if (!features.ai_summary) {
-      body().innerHTML = `<div class="tools-empty">${ICON.spark}<b>AI summaries aren't switched on for this site yet.</b>
-        <span>The owner can enable them by adding an Anthropic API key (see DEPLOY.md).</span></div>`;
+      body().innerHTML = `<div class="tools-empty">${ICON.spark}<b>Summaries are unavailable right now.</b>
+        <span>Please check back a little later.</span></div>`;
       return;
     }
     st.track = st.track || pickDefault();
