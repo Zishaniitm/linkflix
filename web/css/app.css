@@ -420,3 +420,13 @@ body:not(.home) .seo-content { display: none; }
 .gh3d:active { --d: 0px; transform: translateY(0) perspective(200px) rotateX(0); }
 @media (max-width: 640px) { .credit { margin: 6px auto 0; } .foot { justify-content: center; text-align: center; } }
 @media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
+
+/* signature name in the footer credit (Dancing Script, OFL; subset to just "Zishan" = 2 KB) */
+@font-face { font-family: "LF Signature"; src: url("/fonts/signature.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.credit-t b.sig { font-family: "LF Signature", "Segoe Script", "Brush Script MT", cursive; font-weight: 700; font-size: 25px;
+  line-height: 1; letter-spacing: .5px; padding: 1px 4px 3px 0;
+  background: linear-gradient(100deg, #ff3d5a 0%, #ff8a3d 45%, #ffd28a 55%, #ff8a3d 65%, #ff3d5a 100%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(255, 61, 90, .35)); animation: sigshine 5s ease-in-out infinite; }
+@keyframes sigshine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .credit-t b.sig { animation: none; } }
