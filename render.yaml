@@ -1,19 +1,27 @@
-# One-click deploy on Render: New + -> Blueprint -> pick this repo.
+# One-click deploy on Render: Dashboard -> New + -> Blueprint -> pick this repo.
 services:
   - type: web
     name: linkflix
     runtime: docker
-    plan: free            # free sleeps after 15 min idle; "starter" stays on
-    healthCheckPath: /api/health
+    plan: free              # free sleeps when idle; the keep-alive below prevents that
+    region: singapore       # closest to India; change if your visitors are elsewhere
+    healthCheckPath: /api/ping
+    autoDeploy: true        # every `git push` redeploys
     envVars:
       - key: LINKFLIX_PUBLIC
         value: "1"
+      - key: LINKFLIX_KEEPALIVE      # pings its own URL every 10 min so it never goes idle
+        value: "1"
       - key: LINKFLIX_ADMIN_TOKEN
-        generateValue: true   # find it in the Render dashboard -> Environment
+        generateValue: true          # your owner password: Dashboard -> Environment
       - key: LINKFLIX_SITE_URL
-        sync: false           # set to https://<your-app>.onrender.com or your domain
+        sync: false                  # leave empty to use the onrender.com URL; set when you add a domain
+      - key: LINKFLIX_COOKIES_B64
+        sync: false                  # optional: base64 of a dummy account's cookies.txt (see DEPLOY.md)
+      - key: LINKFLIX_PROXY
+        sync: false                  # optional: http://user:pass@host:port
       - key: ANTHROPIC_API_KEY
-        sync: false           # optional, enables AI summaries
+        sync: false                  # optional: AI summaries
       - key: LINKFLIX_GOOGLE_VERIFY
         sync: false
       - key: LINKFLIX_GA_ID

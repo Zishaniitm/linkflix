@@ -57,11 +57,32 @@ def require_admin(request: Request) -> None:
 async def lifespan(_: FastAPI):
     log.info("LinkFlix ready on http://%s:%s  (ffmpeg=%s, js=%s)", config.HOST, config.PORT,
              bool(config.FFMPEG), config.JS_RUNTIME)
+    pinger = asyncio.create_task(keepalive()) if config.KEEPALIVE else None
     yield
+    if pinger:
+        pinger.cancel()
     stats.maybe_save(force=True)
     streaming.kill_all()
     manager.shutdown()
     await streaming.close_client()
+
+
+async def keepalive() -> None:
+    """Visits our own public address on a timer, so free hosting never sees the app as idle."""
+    if not config.KEEPALIVE_URL:
+        log.warning("Keep-alive is on but no public URL is known. Set LINKFLIX_SITE_URL.")
+        return
+    url = config.KEEPALIVE_URL + "/api/ping"
+    log.info("Keep-alive: pinging %s every %.0f min", url, config.KEEPALIVE_MINUTES)
+    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "LinkFlix-keepalive"}) as c:
+        while True:
+            await asyncio.sleep(config.KEEPALIVE_MINUTES * 60)
+            try:
+                r = await c.get(url)
+                if r.status_code != 200:
+                    log.warning("Keep-alive ping got HTTP %s", r.status_code)
+            except httpx.HTTPError as exc:
+                log.warning("Keep-alive ping failed: %s", exc)
 
 
 app = FastAPI(title="LinkFlix", version="2.0.0", lifespan=lifespan, docs_url=None if config.PUBLIC else "/docs",
@@ -113,6 +134,12 @@ async def any_error(_: Request, exc: Exception):
 
 
 # ------------------------------------------------------------------ meta
+@app.api_route("/api/ping", methods=["GET", "HEAD"])
+def ping():
+    """Cheap liveness check for keep-alive pings, uptime monitors and Render's health check."""
+    return {"ok": True}
+
+
 @app.get("/api/health")
 def health():
     ffv = None

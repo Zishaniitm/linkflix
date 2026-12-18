@@ -63,12 +63,29 @@ Point your domain's **A record** to the server IP. Caddy gets the HTTPS certific
 
 ### C. Render (simplest cloud)
 
-1. Push this repo to GitHub (section 4).
-2. On render.com: **New + → Blueprint → choose the repo**. It reads `render.yaml` and builds the Dockerfile.
-3. In **Environment**, set `LINKFLIX_SITE_URL` to your Render URL or domain. `LINKFLIX_ADMIN_TOKEN` is generated for you; copy it from there.
-4. Optional: add a custom domain under **Settings → Custom Domains**.
+**Deploy (about 10 minutes):**
+1. Sign in at [render.com](https://render.com) with your GitHub account. Allow Render to see the `linkflix` repository.
+2. Go to **New + → Blueprint**, pick `Zishaniitm/linkflix`, then **Apply**. Render reads `render.yaml`, builds the Dockerfile (about 5 minutes) and gives you `https://linkflix-xxxx.onrender.com`.
+3. Open **Environment** and copy `LINKFLIX_ADMIN_TOKEN`. That's your owner password for the key icon (Accounts & settings, traffic stats).
+4. Open the site and try a link. Every `git push` redeploys automatically.
 
-The free plan sleeps after 15 minutes. The first visit then takes about 30 seconds to wake it up, and saved downloads are lost on restart.
+**Always live (no sleeping):**
+The free plan sleeps after 15 minutes without visitors, and the next visitor then waits about a minute. Two layers keep it awake:
+- **Built-in keep-alive (already on).** `LINKFLIX_KEEPALIVE=1` makes the server visit its own `/api/ping` every 10 minutes. Render sets the public URL automatically, so you don't need to do anything. The logs show `Keep-alive: pinging …`.
+- **Backup pinger (recommended, free).** On [uptimerobot.com](https://uptimerobot.com), create an HTTP(s) monitor for `https://<your-app>.onrender.com/api/ping` every 5 minutes. It wakes the app again if it was ever restarted or put to sleep, and it emails you if the site goes down.
+
+**Free plan limits:**
+- **Instance hours.** The free plan gives 750 hours per month per workspace. One service running all month uses about 744, so run only **one** free service this way.
+- **Temporary disk.** The disk is wiped on every deploy or restart. Downloads, stats, uploaded cookies and the proxy saved on the Accounts page are lost. To keep cookies and proxy permanently, put them in Environment:
+  - `LINKFLIX_COOKIES_B64`: your dummy account's `cookies.txt` as base64. Make it in PowerShell:
+    ```powershell
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | Set-Clipboard
+    ```
+    Then paste it into the variable. You can combine several sites in one cookies.txt.
+  - `LINKFLIX_PROXY`: e.g. `http://user:pass@host:port`.
+- **Memory.** 512 MB RAM. AI speech-to-text is left out; AI summary works if you set `ANTHROPIC_API_KEY`.
+- **YouTube on cloud IPs.** YouTube often answers cloud servers with "confirm you're not a bot". Fix it with a dummy Google account's cookies (`LINKFLIX_COOKIES_B64`) or a residential proxy.
+- **Paid option.** If the site grows, the paid **Starter** plan (~$7/month) never sleeps, has more power, and can add a persistent disk.
 
 ---
 

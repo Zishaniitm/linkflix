@@ -7,8 +7,11 @@ cookies.txt next to the app and are only sent to the site they belong to.
 """
 from __future__ import annotations
 
+import base64
 import http.cookiejar
 import json
+import logging
+import os
 import threading
 import time
 from pathlib import Path
@@ -181,7 +184,10 @@ def load_settings() -> dict:
 
 
 def get_proxy() -> str | None:
-    return _settings.get("proxy") or None
+    # A proxy saved on the Accounts page wins; LINKFLIX_PROXY is the default (survives restarts on Render).
+    if "proxy" in _settings:
+        return _settings["proxy"] or None
+    return os.environ.get("LINKFLIX_PROXY", "").strip() or None
 
 
 def save_settings(proxy: str | None) -> dict:
@@ -193,4 +199,18 @@ def save_settings(proxy: str | None) -> dict:
     return _settings
 
 
+def bootstrap_cookies() -> None:
+    """Hosts with a temporary disk (Render free) forget uploaded cookies on every restart.
+    LINKFLIX_COOKIES_B64 holds a base64-encoded cookies.txt that is restored at startup."""
+    raw = os.environ.get("LINKFLIX_COOKIES_B64", "").strip()
+    if not raw or config.COOKIES_FILE.exists():
+        return
+    try:
+        text = base64.b64decode(raw).decode("utf-8")
+        import_cookies(text)
+    except (ValueError, AppError) as exc:
+        logging.getLogger("linkflix").warning("LINKFLIX_COOKIES_B64 couldn't be used: %s", exc)
+
+
 load_settings()
+bootstrap_cookies()

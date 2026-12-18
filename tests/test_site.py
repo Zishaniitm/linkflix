@@ -56,3 +56,28 @@ def test_admin_routes_locked_in_public_mode(monkeypatch):
     assert client.get("/api/accounts", headers={"X-Admin-Token": "wrong"}).status_code == 401
     assert client.get("/api/accounts", headers={"X-Admin-Token": "s3cret"}).status_code == 200
     assert client.get("/api/admin/stats", headers={"X-Admin-Token": "s3cret"}).status_code == 200
+
+
+def test_ping_is_cheap_and_supports_head():
+    assert client.get("/api/ping").json() == {"ok": True}
+    assert client.head("/api/ping").status_code == 200
+
+
+def test_cookies_and_proxy_from_env(tmp_path, monkeypatch):
+    import base64
+
+    from server import accounts
+
+    monkeypatch.setattr(config, "COOKIES_FILE", tmp_path / "cookies.txt")
+    text = ".instagram.com\tTRUE\t/\tTRUE\t4102444800\tsessionid\tabc\n"
+    monkeypatch.setenv("LINKFLIX_COOKIES_B64", base64.b64encode(text.encode()).decode())
+    accounts.bootstrap_cookies()
+    assert "sessionid=abc" in accounts.cookie_header("https://www.instagram.com/reel/x/")
+    monkeypatch.setenv("LINKFLIX_COOKIES_B64", "%%%not-base64")
+    accounts.bootstrap_cookies()  # file exists now -> untouched, and bad input never crashes
+
+    monkeypatch.setattr(accounts, "_settings", {})
+    monkeypatch.setenv("LINKFLIX_PROXY", "http://p:1")
+    assert accounts.get_proxy() == "http://p:1"
+    monkeypatch.setattr(accounts, "_settings", {"proxy": None})  # cleared on the Accounts page -> direct
+    assert accounts.get_proxy() is None

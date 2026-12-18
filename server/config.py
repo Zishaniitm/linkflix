@@ -28,7 +28,14 @@ PORT = int(os.environ.get("PORT") or os.environ.get("LINKFLIX_PORT", "8000"))
 
 # Site identity / SEO
 SITE_NAME = os.environ.get("LINKFLIX_SITE_NAME", "LinkFlix")
-SITE_URL = os.environ.get("LINKFLIX_SITE_URL", "").rstrip("/")  # e.g. https://linkflix.example.com
+# e.g. https://linkflix.example.com. On Render the service's own URL is used automatically.
+SITE_URL = (os.environ.get("LINKFLIX_SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+
+# Keep-alive: free hosts (Render free plan) put the app to sleep after ~15 min without visitors.
+# When on, the server visits its own public URL every few minutes so it never goes idle.
+KEEPALIVE = _flag("LINKFLIX_KEEPALIVE")
+KEEPALIVE_URL = (os.environ.get("LINKFLIX_KEEPALIVE_URL") or SITE_URL).rstrip("/")
+KEEPALIVE_MINUTES = max(1.0, float(os.environ.get("LINKFLIX_KEEPALIVE_MINUTES", "10")))
 CONTACT = os.environ.get("LINKFLIX_CONTACT", "")  # e-mail shown on the DMCA / contact page
 
 # Analytics & search-console verification (all optional; leave empty to disable)
