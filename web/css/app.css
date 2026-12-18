@@ -392,3 +392,31 @@ body:not(.home) .seo-content { display: none; }
 .top li { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
 .top li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) { .stat-tiles { grid-template-columns: repeat(3, 1fr); } .stat-lists { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------- footer credit */
+.foot { align-items: center; }
+.foot-info { display: grid; gap: 4px; }
+.credit { display: flex; align-items: center; gap: 12px; margin-left: auto; padding: 7px 8px 7px 7px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.pfp { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; padding: 2px; background: var(--grad);
+  box-shadow: 0 0 0 3px rgba(255, 61, 90, .12), 0 6px 16px rgba(255, 61, 90, .25); }
+.credit-t { display: grid; line-height: 1.25; }
+.credit-t span { font-size: 11.5px; color: var(--dim); }
+.credit-t b { font-size: 14px; color: var(--text); letter-spacing: .2px; }
+.heart { color: var(--accent); display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.25); } 40% { transform: scale(.95); } }
+/* 3D GitHub button: glossy top, darker "side" underneath that presses in on hover/click */
+.gh3d { --d: 5px; position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #fff;
+  background: radial-gradient(120% 90% at 30% 15%, #4a4a5e 0%, #24242f 55%, #15151c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -2px 4px rgba(0, 0, 0, .5),
+    0 var(--d) 0 #0a0a0e, 0 calc(var(--d) + 6px) 14px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  transform: translateY(calc(var(--d) * -1)) perspective(200px) rotateX(10deg);
+  transition: transform .18s ease, box-shadow .18s ease, color .2s; margin-top: 5px; }
+.gh3d::after { content: ""; position: absolute; inset: 2px 4px auto; height: 45%; border-radius: 10px 10px 50% 50% / 10px 10px 30% 30%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); pointer-events: none; }
+.gh3d svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .6)); }
+.gh3d:hover { --d: 3px; color: var(--accent2); transform: translateY(-3px) perspective(200px) rotateX(0deg) rotateY(-8deg); }
+.gh3d:active { --d: 0px; transform: translateY(0) perspective(200px) rotateX(0); }
+@media (max-width: 640px) { .credit { margin: 6px auto 0; } .foot { justify-content: center; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
