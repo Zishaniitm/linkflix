@@ -26,6 +26,9 @@ _RULES: list[tuple[str, str, str, str, int]] = [
      "Paid streaming services (Netflix, Prime, Hotstar…) encrypt their videos; they can't be played outside their own apps.", 422),
     (r"private video|this video is private|is private", "private", "This video is private.",
      "Only the owner (or people they shared it with) can watch it.", 403),
+    (r"failed to extract any player response|confirm you.?re not a bot|not a bot", "yt_blocked",
+     "YouTube isn't letting this server play videos right now.",
+     "YouTube sometimes blocks cloud servers. Add YouTube cookies or a proxy on the Accounts page, then try again.", 503),
     (r"confirm your age|age[- ]restricted|inappropriate for some users", "age", "This video is age-restricted.",
      "Connect a (dummy) account for this site on the Accounts page, then try again.", 403),
     (r"login required|logged-in|log in|sign in|authentication|cookies|rate-limit reached|requested content is not available", "login",
@@ -44,13 +47,30 @@ _RULES: list[tuple[str, str, str, str, int]] = [
 ]
 
 
+# On a public site visitors can't open the owner's Accounts page, so they get a neutral hint instead.
+_PUBLIC_HINTS = {
+    "yt_blocked": "Please try again in a little while, or try a video from another site.",
+    "login": "This video can't be opened here right now. Try another link.",
+    "age": "Age-restricted videos can't be opened here.",
+    "blocked": "This site isn't reachable from our server right now.",
+}
+
+
 def friendly(exc: BaseException) -> AppError:
     if isinstance(exc, AppError):
         return exc
+    from . import config  # late import: config is light, but keep errors importable on its own
+
     raw = re.sub(r"\x1b\[[0-9;]*m", "", str(exc))
     low = raw.lower()
     for pattern, code, message, hint, status in _RULES:
         if re.search(pattern, low):
+            if config.PUBLIC and code in _PUBLIC_HINTS:
+                hint = _PUBLIC_HINTS[code]
             return AppError(code, message, hint, status)
-    short = raw.replace("ERROR: ", "").strip().splitlines()[0][:220] if raw.strip() else "Unknown error"
+    if config.PUBLIC:
+        return AppError("extract_failed", "Couldn't read a video from this link.",
+                        "Check that the link opens a video, then try again.", 422)
+    short = raw.replace("ERROR: ", "").strip().splitlines()[0] if raw.strip() else "Unknown error"
+    short = re.split(r";\s*please report this issue", short, flags=re.I)[0][:220]  # drop yt-dlp's bug-report text
     return AppError("extract_failed", "Couldn't read a video from this link.", short, 422)

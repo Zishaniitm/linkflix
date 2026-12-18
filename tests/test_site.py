@@ -81,3 +81,18 @@ def test_cookies_and_proxy_from_env(tmp_path, monkeypatch):
     assert accounts.get_proxy() == "http://p:1"
     monkeypatch.setattr(accounts, "_settings", {"proxy": None})  # cleared on the Accounts page -> direct
     assert accounts.get_proxy() is None
+
+
+def test_youtube_block_message_is_clear(monkeypatch):
+    from server.errors import friendly
+
+    raw = ("ERROR: [youtube] ZQX6glbNYMs: Failed to extract any player response; please report this issue on "
+           "https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template.")
+    monkeypatch.setattr(config, "PUBLIC", True)
+    e = friendly(Exception(raw))
+    assert e.code == "yt_blocked" and "github" not in (e.message + e.hint).lower() and "Accounts" not in e.hint
+    e = friendly(Exception("ERROR: something odd; please report this issue on https://github.com/yt-dlp/yt-dlp/issues"))
+    assert "github" not in e.hint.lower()
+    monkeypatch.setattr(config, "PUBLIC", False)
+    assert "Accounts" in friendly(Exception(raw)).hint
+    assert "report" not in friendly(Exception("ERROR: odd thing; please report this issue on x")).hint
