@@ -551,3 +551,22 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
 .gh3d:hover { color: var(--accent2); }
 .feature .ico { display: block; }
 .feature .ico svg { width: 20px; height: 20px; }
+
+/* capital Z from Pirata One (OFL): the blackletter "Z" in the main font reads like a 3 */
+@font-face { font-family: "LF Gothic Z"; src: url("/fonts/pirata.woff2") format("woff2"); font-display: swap; }
+.credit-t b.sig .z { font-family: "LF Gothic Z", "LF Gothic", serif; font-size: 1.08em; margin-right: .5px; }
+
+/* footer credit: a light streak (blue → violet → pink → amber) that keeps running around the pill border */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.credit { position: relative; isolation: isolate; border-radius: 999px; padding: 7px 8px 7px 7px; }
+.credit:hover { box-shadow: none; border-color: var(--line); }
+.credit::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--spin), transparent 0deg 200deg, #2f6bff 250deg, #7c5cff 290deg,
+    #e0409a 320deg, #f5a03a 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin-ring 3s linear infinite;
+}
+@keyframes spin-ring { to { --spin: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .credit::before { animation: none; } }
