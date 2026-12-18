@@ -96,3 +96,31 @@ def test_youtube_block_message_is_clear(monkeypatch):
     monkeypatch.setattr(config, "PUBLIC", False)
     assert "Accounts" in friendly(Exception(raw)).hint
     assert "report" not in friendly(Exception("ERROR: odd thing; please report this issue on x")).hint
+
+
+def test_youtube_gemini_transcript_scaling(monkeypatch):
+    from server import ytgemini
+
+    ytgemini._cache.clear()
+    text = "[00:12] So in college,\n[14:14] the guardian angel\n- [32:00] Thank you.\nnot a line\n"
+    monkeypatch.setattr(ytgemini, "_ask", lambda vid, prompt, n: text)
+    cues = ytgemini.transcript("arj7oStGLkU", 844)
+    assert [c["text"] for c in cues] == ["So in college,", "the guardian angel", "Thank you."]
+    assert cues[-1]["start"] <= 844 and abs(cues[1]["start"] - 375) < 10  # 14:14 scaled onto a 14:04 video
+    ytgemini._cache.clear()
+    assert ytgemini.transcript("arj7oStGLkU", None)[-1]["start"] == 1920  # no duration -> unchanged
+
+
+def test_youtube_gemini_summary_scaling_and_ids(monkeypatch):
+    from server import ytgemini
+    from server.errors import AppError
+
+    ytgemini._cache.clear()
+    monkeypatch.setattr(ytgemini, "_ask", lambda vid, prompt, n: "## Outline\n- [10:00] a\n- [20:00] b")
+    out = ytgemini.summary("arj7oStGLkU", "en", 600)
+    assert "[4:59]" in out and "[9:58]" in out  # 20:00 scaled onto a 10:00 video
+    try:
+        ytgemini.transcript("../etc", 10)
+        raise AssertionError("bad id accepted")
+    except AppError as e:
+        assert e.code == "invalid_url"

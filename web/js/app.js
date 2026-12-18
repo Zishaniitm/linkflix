@@ -139,17 +139,152 @@ function youtubeId(url) {
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
 }
 
+let ytApi = null;
+function loadYouTubeApi() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((resolve) => {
+    if (window.YT && window.YT.Player) { resolve(window.YT); return; }
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.append(tag);
+  });
+  return ytApi;
+}
+
 function renderYouTubeEmbed(id) {
   document.body.classList.remove("home");
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { renderMissing(new ApiError("That isn't a valid YouTube link.")); return; }
   const watch = `https://www.youtube.com/watch?v=${id}`;
   view.innerHTML = `<div class="yt-embed">
-    <div class="yt-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1"
-      title="YouTube video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-      referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <p class="yt-note">Playing with YouTube's own player. Downloads, transcripts and summaries aren't available for this video right now.</p>
-    <div class="vactions"><a class="btn" href="${watch}" target="_blank" rel="noopener noreferrer">${ICON.ext || ""} Open on YouTube</a>
-      <a class="btn" href="#/">← Back home</a></div></div>`;
+    <div class="yt-frame"><div id="ytPlayer"></div></div>
+    <div class="vactions"><a class="btn" href="${watch}" target="_blank" rel="noopener noreferrer">${ICON.ext} Open on YouTube</a></div>
+    <p class="yt-note">Downloads aren't available for this video right now. Transcript and summary still work.</p>
+    <div class="tools-panel" id="ytTools"></div></div>`;
+
+  let yt = null;
+  const ready = loadYouTubeApi().then((YT) => new Promise((resolve) => {
+    yt = new YT.Player("ytPlayer", {
+      videoId: id, host: "https://www.youtube-nocookie.com",
+      playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+      events: { onReady: () => resolve(yt) },
+    });
+  }));
+  // The real length, from YouTube's player; used to correct the AI's timestamps.
+  const duration = async () => {
+    await Promise.race([ready, new Promise((r) => setTimeout(r, 8000))]);
+    for (let i = 0; i < 20; i++) {
+      const d = yt && yt.getDuration ? yt.getDuration() : 0;
+      if (d > 0) return d;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    return null;
+  };
+  const seek = (t) => { if (yt && yt.seekTo) { yt.seekTo(t, true); yt.playVideo(); window.scrollTo({ top: 0, behavior: "smooth" }); } };
+
+  const root = view.querySelector("#ytTools");
+  const st = { tab: "tr", cues: null, files: null, follow: true, timer: null };
+  let outLang = localStorage.getItem("lf.sumLang") || "en";
+  const body = () => root.querySelector("#toolsBody");
+  const failCard = (e, retry) => {
+    body().innerHTML = `<div class="tools-empty">${ICON.alert}<b>${esc(e.message)}</b><span>${esc(e.hint || "")}</span>
+      ${retry ? '<button class="btn" id="ytRetry">Try again</button>' : ""}</div>`;
+    if (retry) body().querySelector("#ytRetry").onclick = retry;
+  };
+
+  const shell = () => {
+    clearInterval(st.timer);
+    root.innerHTML = `<div class="tools-head"><div class="tabs small">
+      <button class="tab ${st.tab === "tr" ? "on" : ""}" data-tt="tr">${ICON.text} Transcript</button>
+      <button class="tab ${st.tab === "ai" ? "on" : ""}" data-tt="ai">${ICON.spark} Summary</button></div></div>
+      <div class="tools-body" id="toolsBody"></div>`;
+    root.querySelectorAll("[data-tt]").forEach((b) => b.onclick = () => { st.tab = b.dataset.tt; shell(); });
+    if (st.tab === "tr") paintTranscript(); else paintSummary();
+  };
+
+  const paintTranscript = async () => {
+    if (!st.cues) {
+      body().innerHTML = `<div class="tools-empty">${ICON.text}<b>Get the full transcript of this video.</b>
+        <span>Takes from a few seconds to a couple of minutes for long lectures.</span>
+        <button class="btn-primary" id="ytTr">${ICON.text} Get transcript</button></div>`;
+      body().querySelector("#ytTr").onclick = async (e) => {
+        e.target.disabled = true;
+        body().innerHTML = '<div class="sum-loading"><div class="spinner"></div><span>Listening to the video and writing the transcript…</span></div>';
+        try {
+          const r = await api.ytTranscript(id, await duration());
+          st.cues = r.cues; st.files = r;
+          if (root.isConnected && st.tab === "tr") paintTranscript();
+        } catch (err) { failCard(err, () => paintTranscript()); }
+      };
+      return;
+    }
+    const save = (kind, ext, type) => {
+      const url = URL.createObjectURL(new Blob([st.files[kind]], { type }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: `transcript-${id}.${ext}` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+    body().innerHTML = `<div class="tr-bar">
+        <input id="trSearch" type="search" placeholder="Search transcript…" aria-label="Search transcript">
+        <button class="btn sm" id="trCopy">${ICON.copy} Copy</button>
+        <details class="dd"><summary class="btn sm">${ICON.dl} Save</summary><div class="dd-menu">
+          <a href="#" data-save="txt">Text with timestamps (.txt)</a><a href="#" data-save="srt">Subtitles (.srt)</a>
+          <a href="#" data-save="vtt">Web subtitles (.vtt)</a></div></details></div>
+      <label class="tr-follow"><input type="checkbox" id="trFollow" ${st.follow ? "checked" : ""}> Follow video</label>
+      <div class="tr-list" id="trList">${st.cues.map((c, i) => `<button class="tr-line" data-i="${i}"><time>${fmtTime(c.start)}</time><span>${esc(c.text)}</span></button>`).join("")}</div>
+      <p class="muted small">Written by AI from the video's audio; times are approximate.</p>`;
+    const list = body().querySelector("#trList");
+    list.onclick = (e) => { const b = e.target.closest(".tr-line"); if (b) seek(st.cues[+b.dataset.i].start); };
+    body().querySelector("#trFollow").onchange = (e) => { st.follow = e.target.checked; };
+    body().querySelector("#trSearch").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      list.querySelectorAll(".tr-line").forEach((b) => { b.hidden = q && !b.textContent.toLowerCase().includes(q); });
+    };
+    body().querySelector("#trCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText(st.files.txt); toast("Transcript copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+    };
+    body().querySelectorAll("[data-save]").forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      const k = a.dataset.save;
+      save(k, k, k === "vtt" ? "text/vtt" : "text/plain");
+    });
+    st.timer = setInterval(() => {
+      if (!st.follow || !yt || !yt.getCurrentTime || !list.isConnected) return;
+      const t = yt.getCurrentTime();
+      let i = st.cues.findIndex((c) => t >= c.start && t < c.end);
+      if (i < 0) return;
+      const cur = list.querySelector(".tr-line.on");
+      if (cur && +cur.dataset.i === i) return;
+      cur?.classList.remove("on");
+      const el = list.querySelector(`.tr-line[data-i="${i}"]`);
+      if (el) { el.classList.add("on"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }, 700);
+  };
+
+  const paintSummary = () => {
+    body().innerHTML = `<div class="sum-bar">
+      <div class="seg">${[["en", "English"], ["hi", "हिंदी"]].map(([k, l]) => `<button data-l="${k}" class="${k === outLang ? "on" : ""}">${l}</button>`).join("")}</div>
+      <button class="btn-primary" id="sumGo">${ICON.spark} Summarize</button></div>
+      <div class="summary" id="sumOut"></div>`;
+    body().querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { outLang = b.dataset.l; localStorage.setItem("lf.sumLang", outLang); paintSummary(); });
+    const out = body().querySelector("#sumOut");
+    out.onclick = (e) => { const b = e.target.closest("[data-seek]"); if (b) seek(+b.dataset.seek); };
+    body().querySelector("#sumGo").onclick = async (e) => {
+      e.target.disabled = true;
+      out.innerHTML = '<div class="sum-loading"><div class="spinner"></div><span>Watching the video and writing a summary…</span></div>';
+      try {
+        const r = await api.ytSummary(id, outLang, await duration());
+        out.innerHTML = miniMarkdown(r.summary) + `<button class="btn sm" id="sumCopy">${ICON.copy} Copy summary</button>`;
+        out.querySelector("#sumCopy").onclick = async () => {
+          try { await navigator.clipboard.writeText(r.summary); toast("Summary copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+        };
+      } catch (err) {
+        out.innerHTML = `<div class="err-card">${ICON.alert}<div><b>${esc(err.message)}</b><span>${esc(err.hint || "")}</span></div></div>`;
+      } finally { e.target.disabled = false; }
+    };
+  };
+
+  shell();
 }
 
 function errorActions(e) {
@@ -575,7 +710,7 @@ function miniMarkdown(md) {
     .replace(/\[(\d{1,2}(?::\d{2}){1,2})\]/g, (_, ts) => `<button class="ts" data-seek="${toSeconds(ts)}">${ts}</button>`);
   let html = "", inList = false;
   for (const raw of md.split("\n")) {
-    const line = raw.trim();
+    const line = raw.trim().replace(/^[-*•]\s+(?=#)/, ""); // "- ## Heading" from some models is still a heading
     const li = line.match(/^[-*•]\s+(.*)/);
     if (li) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(li[1])}</li>`; continue; }
     if (inList) { html += "</ul>"; inList = false; }

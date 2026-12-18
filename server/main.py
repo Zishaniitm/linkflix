@@ -18,7 +18,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
-from . import accounts, ai, config, seo, stats, streaming, subs
+from . import accounts, ai, config, seo, stats, streaming, subs, ytgemini
 from .downloads import manager
 from .errors import AppError
 from .extractor import Media, store
@@ -154,7 +154,7 @@ def health():
             "sites": _SITES, "public": config.PUBLIC,
             "admin": "open" if (not config.PUBLIC and not config.ADMIN_TOKEN) else ("token" if config.ADMIN_TOKEN else "off"),
             "ai_summary": ai.summary_available(), "ai_stt": ai.whisper_available(),
-            "file_ttl_hours": config.FILE_TTL_HOURS}
+            "file_ttl_hours": config.FILE_TTL_HOURS, "yt_ai": ytgemini.available()}
 
 
 _SITES = sum(1 for _ in yt_dlp.list_extractor_classes())
@@ -282,14 +282,34 @@ class SummaryBody(BaseModel):
 @app.post("/api/ai/summary")
 async def ai_summary(body: SummaryBody, request: Request):
     if not ai.summary_available():
-        raise AppError("ai_off", "AI summaries aren't enabled on this server.",
-                       "The owner can turn them on by setting ANTHROPIC_API_KEY.", 501)
+        raise AppError("ai_off", "Summaries are unavailable right now.", "Please check back a little later.", 501)
     m = _media(body.vid)
     cues = await load_cues(m, body.lang, bool(body.auto))
     ai.limit.check(client_ip(request))
     stats.hit("ai")
     text = await asyncio.to_thread(ai.summarize, m, cues, f"{body.lang}:{body.auto}", body.out)
     return {"summary": text}
+
+
+class YtBody(BaseModel):
+    duration: float | None = None  # real length from the visitor's YouTube player, to fix Gemini's timestamps
+    out: str = "en"
+
+
+@app.post("/api/yt/{vid}/transcript")
+async def yt_transcript(vid: str, body: YtBody, request: Request):
+    ai.limit.check(client_ip(request))
+    stats.hit("ai")
+    cues = await asyncio.to_thread(ytgemini.transcript, vid, body.duration)
+    tup = [(c["start"], c["end"], c["text"]) for c in cues]
+    return {"cues": cues, "txt": subs.to_txt(tup), "srt": subs.to_srt(tup), "vtt": subs.to_vtt(tup)}
+
+
+@app.post("/api/yt/{vid}/summary")
+async def yt_summary(vid: str, body: YtBody, request: Request):
+    ai.limit.check(client_ip(request))
+    stats.hit("ai")
+    return {"summary": await asyncio.to_thread(ytgemini.summary, vid, body.out, body.duration)}
 
 
 @app.post("/api/ai/transcribe/{vid}")

@@ -75,6 +75,8 @@ AI_MODEL = os.environ.get("LINKFLIX_AI_MODEL", "claude-opus-5-5")
 # Gemini (Google AI Studio key). When set it is used for summaries ahead of Claude.
 GEMINI_KEY = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
 GEMINI_MODEL = os.environ.get("LINKFLIX_GEMINI_MODEL", "gemini-flash-latest")  # alias that follows Google's newest Flash
+# Reads YouTube links directly (transcript/summary when this server can't fetch YouTube). Fast + cheap.
+GEMINI_VIDEO_MODEL = os.environ.get("LINKFLIX_GEMINI_VIDEO_MODEL", "gemini-flash-lite-latest")
 AI_PER_HOUR = int(os.environ.get("LINKFLIX_AI_PER_HOUR", "10" if PUBLIC else "200"))
 WHISPER_MODEL = os.environ.get("LINKFLIX_WHISPER_MODEL", "base")
 WHISPER_MAX_MINUTES = float(os.environ.get("LINKFLIX_WHISPER_MAX_MIN", "20" if PUBLIC else "180"))
