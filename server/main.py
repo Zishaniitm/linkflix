@@ -4,8 +4,10 @@ from __future__ import annotations
 import asyncio
 import hmac
 import logging
+import os
 import re
 import subprocess
+import time
 import urllib.parse
 from contextlib import asynccontextmanager
 
@@ -153,7 +155,7 @@ def health():
     return {"ok": True, "yt_dlp": yt_dlp.version.__version__, "ffmpeg": ffv, "js_runtime": config.JS_RUNTIME,
             "sites": _SITES, "public": config.PUBLIC,
             "admin": "open" if (not config.PUBLIC and not config.ADMIN_TOKEN) else ("token" if config.ADMIN_TOKEN else "off"),
-            "ai_summary": ai.summary_available(), "ai_stt": ai.whisper_available(),
+            "ai_summary": ai.summary_available(), "ai_stt": ai.stt_available(),
             "file_ttl_hours": config.FILE_TTL_HOURS, "yt_ai": ytgemini.available()}
 
 
@@ -455,6 +457,38 @@ async def test_network(request: Request):
     except Exception as exc:  # noqa: BLE001
         raise AppError("proxy_failed", "Couldn't connect through this network/proxy.", str(exc)[:160], 502)
     return {"ok": True, "ip": ip, "proxy": accounts.get_proxy()}
+
+
+# ------------------------------------------------------------------ home-server relay
+# A home server (e.g. an Android tablet on Wi-Fi, see TABLET.md) reaches the internet through a free
+# Cloudflare quick tunnel whose address changes on every restart. It reports that address here every
+# few minutes; visitors who paste a link on this site are then sent to it, because sites like YouTube
+# serve home connections that they refuse to cloud servers. If the home server goes quiet, this site
+# simply handles links itself again.
+_RELAY_RE = re.compile(r"^https://[a-z0-9-]+\.trycloudflare\.com$")
+_relay: dict = {"url": None, "seen": 0.0}
+RELAY_TTL = 20 * 60  # the home server re-registers every 5 min; 20 min of silence = offline
+
+
+class RelayBody(BaseModel):
+    url: str
+
+
+@app.post("/api/relay")
+def relay_register(body: RelayBody, request: Request):
+    require_admin(request)
+    url = body.url.strip().rstrip("/")
+    extra = os.environ.get("LINKFLIX_RELAY_ALLOW", "").strip().rstrip("/")
+    if not (_RELAY_RE.match(url) or (extra and url == extra)):
+        raise AppError("bad_relay", "Only a Cloudflare tunnel address can be registered.", status=400)
+    _relay.update(url=url, seen=time.time())
+    return {"ok": True, "url": url}
+
+
+@app.get("/api/relay")
+def relay_get():
+    fresh = _relay["url"] and time.time() - _relay["seen"] < RELAY_TTL
+    return {"url": _relay["url"] if fresh else None}
 
 
 @app.get("/api/admin/stats")

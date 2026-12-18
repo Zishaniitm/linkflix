@@ -124,3 +124,19 @@ def test_youtube_gemini_summary_scaling_and_ids(monkeypatch):
         raise AssertionError("bad id accepted")
     except AppError as e:
         assert e.code == "invalid_url"
+
+
+def test_relay_register_and_expiry(monkeypatch):
+    from server import main
+
+    monkeypatch.setattr(config, "PUBLIC", True)
+    monkeypatch.setattr(config, "ADMIN_TOKEN", "secret")
+    main._relay.update(url=None, seen=0.0)
+    good = {"url": "https://abc-def-ghi.trycloudflare.com/"}
+    assert client.post("/api/relay", json=good).status_code == 401            # owner only
+    hdr = {"X-Admin-Token": "secret"}
+    assert client.post("/api/relay", json={"url": "https://evil.example.com"}, headers=hdr).status_code == 400
+    assert client.post("/api/relay", json=good, headers=hdr).status_code == 200
+    assert client.get("/api/relay").json()["url"] == "https://abc-def-ghi.trycloudflare.com"
+    main._relay["seen"] -= main.RELAY_TTL + 1                                    # tablet went quiet
+    assert client.get("/api/relay").json()["url"] is None

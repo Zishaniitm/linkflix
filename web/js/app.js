@@ -74,7 +74,18 @@ function timeAgo(d) {
 
 // ---------------------------------------------------------------- open a link
 let extracting = null;
+// When the owner's home server is online (see TABLET.md), links are opened there: sites like YouTube
+// serve a home connection that they refuse to cloud hosting.
+const relayReady = api.relay().then((r) => {
+  try { return r.url && new URL(r.url).origin !== location.origin ? r.url : null; } catch { return null; }
+}).catch(() => null);
+
 async function openLink(url, { stepsEl, errEl, button } = {}) {
+  const relay = await Promise.race([relayReady, new Promise((r) => setTimeout(() => r(null), 1500))]);
+  if (relay && String(url || "").trim()) {
+    location.href = `${relay}/?url=${encodeURIComponent(String(url).trim())}`;
+    return;
+  }
   if (extracting) extracting.abort();
   const ctrl = new AbortController();
   extracting = ctrl;
@@ -839,7 +850,11 @@ route();
 {
   const qs = new URLSearchParams(location.search);
   const shared = qs.get("url") || (qs.get("text") || "").match(/https?:\/\/\S+/)?.[0];
-  if (shared) { history.replaceState(null, "", location.pathname + location.hash); openLink(shared); }
+  if (shared) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    const form = document.getElementById("pasteForm");
+    if (form) { form.url.value = shared; form.requestSubmit(); } else openLink(shared);  // show the normal steps
+  }
 }
 pollDownloads(false);
 featuresReady.then((h) => {

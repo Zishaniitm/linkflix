@@ -235,11 +235,29 @@ def stt_cues(vid: str) -> list:
     return job.cues
 
 
+def stt_engine() -> str | None:
+    """faster-whisper on this machine when installed (free, private); otherwise Gemini when a key is set."""
+    if whisper_available():
+        return "whisper"
+    if config.GEMINI_KEY and config.FFMPEG:
+        return "gemini"
+    return None
+
+
+def stt_available() -> bool:
+    return stt_engine() is not None
+
+
+GEMINI_STT_MAX_MIN = 120  # audio is sent inline (~12 MB per hour at 16 kbps opus)
+
+
 def start_stt(media: Media) -> dict:
-    if not whisper_available():
-        raise AppError("no_whisper", "AI speech-to-text isn't installed on this server.",
-                       "Install it with:  pip install faster-whisper", 501)
+    engine = stt_engine()
+    if not engine:
+        raise AppError("no_stt", "Automatic transcripts aren't available right now.", "Please check back a little later.", 501)
     dur = media.info.get("duration") or 0
+    if engine == "gemini" and dur and dur > GEMINI_STT_MAX_MIN * 60:
+        raise AppError("too_long", f"AI transcripts are limited to {GEMINI_STT_MAX_MIN} minutes per video.", status=413)
     if dur and dur > config.WHISPER_MAX_MINUTES * 60:
         raise AppError("too_long", f"AI transcripts are limited to {int(config.WHISPER_MAX_MINUTES)} minutes per video "
                        "on this server.", status=413)
@@ -276,6 +294,21 @@ def _read_wav(path: Path):
     return np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
 
 
+def _run_gemini_stt(job: SttJob, media: Media, f: dict, tmp: Path) -> None:
+    from . import ytgemini
+    from .streaming import _input_args, _proc_env
+
+    audio = tmp / "audio.ogg"
+    cmd = [config.FFMPEG, "-hide_banner", "-loglevel", "error", "-y", *_input_args(media, f, 0.0),
+           "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "16k", str(audio)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800, env=_proc_env(), creationflags=NO_WINDOW)
+    if r.returncode != 0 or not audio.exists():
+        raise AppError("stt_audio", "Couldn't read this video's audio.", (r.stderr or "")[-160:])
+    job.status, job.progress = "transcribing", 10.0
+    job.cues = ytgemini.transcribe_audio(audio, media.info.get("duration"), "audio/ogg")
+    job.progress, job.status = 100.0, "done"
+
+
 def _run_stt(job: SttJob, media: Media) -> None:
     global _model
     tmp = Path(tempfile.mkdtemp(prefix="lf-stt-"))
@@ -285,6 +318,9 @@ def _run_stt(job: SttJob, media: Media) -> None:
             from .streaming import _input_args, _proc_env  # local import: avoids a cycle at startup
 
             f = _audio_source(media)
+            if stt_engine() == "gemini":
+                _run_gemini_stt(job, media, f, tmp)
+                return
             wav = tmp / "audio.wav"
             cmd = [config.FFMPEG, "-hide_banner", "-loglevel", "error", "-y", *_input_args(media, f, 0.0),
                    "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav)]

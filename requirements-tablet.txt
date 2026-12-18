@@ -1,0 +1,6 @@
+# Android tablet / Termux (see TABLET.md). Same app, minus parts that have no Android build:
+# curl-cffi, imageio-ffmpeg (Termux's own ffmpeg is used), uvloop, anthropic (Gemini is used for AI).
+yt-dlp[default]>=2026.12.12
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27

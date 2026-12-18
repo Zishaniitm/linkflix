@@ -14,3 +14,4 @@ stats.json
 downloads/
 cache/
 *.log
+logs/

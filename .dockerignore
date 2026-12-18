@@ -12,3 +12,4 @@ stats.json
 *.log
 tests
 tools
+logs
