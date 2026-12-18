@@ -19,14 +19,12 @@ const UP = '<svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16" 
 function renderGate(view, toast, mode, retry) {
   if (mode === "off") {
     view.innerHTML = `<div class="section acc"><div class="acc-head"><div class="acc-ico">${KEY}</div>
-      <div><h1>Owner settings are off</h1><p>This public site doesn't allow changing accounts or server settings from the browser.
-      The owner can enable it by setting <code>LINKFLIX_ADMIN_TOKEN</code> on the server.</p></div></div></div>`;
+      <div><h1>Restricted area</h1><p>This section is reserved for the site owner. <a href="/">Return to LinkFlix</a></p></div></div></div>`;
     return;
   }
   view.innerHTML = `<div class="section acc"><div class="acc-head"><div class="acc-ico">${KEY}</div>
-    <div><h1>Owner sign-in</h1><p>Accounts, proxy and traffic stats are only for the site owner. Enter the admin token you set on the server
-    (<code>LINKFLIX_ADMIN_TOKEN</code>).</p></div></div>
-    <form class="acc-card gate" id="gate"><div class="field"><input id="tok" type="password" autocomplete="current-password" placeholder="Admin token" required></div>
+    <div><h1>Restricted area</h1><p>Owner access only. If you're not the site owner, please <a href="/">return to LinkFlix</a>.</p></div></div>
+    <form class="acc-card gate" id="gate"><div class="field"><input id="tok" type="password" autocomplete="current-password" placeholder="Access key" aria-label="Access key" required></div>
     <label class="tr-follow"><input type="checkbox" id="remember"> Remember on this device</label>
     <div class="row-btns"><button class="btn-primary">Unlock</button></div></form></div>`;
   view.querySelector("#gate").onsubmit = (e) => {
@@ -43,7 +41,7 @@ export async function renderAccounts(view, toast) {
   if (health.admin === "token") {
     try { await api.accounts(); } catch (e) {
       if (e.status === 401) {
-        if (adminToken.get()) toast("Wrong admin token", "err");
+        if (adminToken.get()) toast("Access denied", "err");
         adminToken.clear();
         return renderGate(view, toast, "token", () => renderAccounts(view, toast));
       }
