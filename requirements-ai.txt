@@ -1,0 +1,3 @@
+# Optional: AI speech-to-text for videos without captions (runs on your CPU, free).
+# Needs ~1 GB RAM while transcribing. Install with:  pip install -r requirements-ai.txt
+faster-whisper>=1.2

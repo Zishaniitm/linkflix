@@ -1,0 +1,16 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private / runtime data — never commit these
+cookies.txt
+settings.json
+stats.json
+*.tmp
+.env
+downloads/
+cache/
+*.log

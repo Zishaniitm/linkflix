@@ -1,0 +1,14 @@
+{
+  "name": "LinkFlix – Video Player, Downloader & Converter",
+  "short_name": "LinkFlix",
+  "description": "Paste any video link: watch it, download it, convert it to MP3, or get a transcript.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b10",
+  "theme_color": "#0b0b10",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": { "action": "/", "method": "GET", "params": { "url": "url", "text": "text" } }
+}

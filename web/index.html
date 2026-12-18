@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--SEO_HEAD-->
+  <meta name="theme-color" content="#0b0b10">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="modulepreload" href="/js/api.js">
+  <link rel="modulepreload" href="/js/player.js">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/player.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="LinkFlix home">
+      <img src="/img/logo.svg" alt="" width="30" height="30">
+      <span>Link<b>Flix</b></span>
+    </a>
+    <form class="top-search" id="topSearch" autocomplete="off">
+      <svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.2-3.2a3 3 0 1 1 4.2 4.2l-2.1 2.1m-6.4-6.4L7.4 10.8a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input name="url" placeholder="Paste another link…" aria-label="Video link">
+      <button type="submit">Go</button>
+    </form>
+    <nav class="top-actions">
+      <a class="icon-btn" href="#/accounts" title="Accounts &amp; settings" id="openAccounts">
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10.8 12.2 8.7-8.7M17 6l2.5 2.5M14.5 8.5 16.5 10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+      <button class="icon-btn" id="openDownloads" title="Downloads">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="badge" id="dlBadge" hidden>0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="view"><!--HERO--></main>
+  <!--SEO_BODY-->
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>Downloads</h3>
+      <button class="icon-btn" id="closeDrawer" title="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="dlList"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="toasts" id="toasts"></div>
+
+  <footer class="foot">
+    <span>LinkFlix · Only download content you own or have permission to save. ·
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/dmca">Copyright</a></span>
+    <span id="engine"></span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# For a VPS: `docker compose up -d --build`. Caddy gives you free HTTPS for your domain.
+services:
+  linkflix:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LINKFLIX_DATA: /app/data   # cookies, settings, stats and downloads survive updates
+    volumes:
+      - ./data:/app/data
+    expose: ["8000"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:-example.com} --to linkflix:8000
+    volumes: [caddy_data:/data]
+volumes:
+  caddy_data:

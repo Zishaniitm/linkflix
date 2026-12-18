@@ -1,0 +1,20 @@
+# One-click deploy on Render: New + -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: linkflix
+    runtime: docker
+    plan: free            # free sleeps after 15 min idle; "starter" stays on
+    healthCheckPath: /api/health
+    envVars:
+      - key: LINKFLIX_PUBLIC
+        value: "1"
+      - key: LINKFLIX_ADMIN_TOKEN
+        generateValue: true   # find it in the Render dashboard -> Environment
+      - key: LINKFLIX_SITE_URL
+        sync: false           # set to https://<your-app>.onrender.com or your domain
+      - key: ANTHROPIC_API_KEY
+        sync: false           # optional, enables AI summaries
+      - key: LINKFLIX_GOOGLE_VERIFY
+        sync: false
+      - key: LINKFLIX_GA_ID
+        sync: false

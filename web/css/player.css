@@ -1,0 +1,132 @@
+.lfp {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden;
+  user-select: none; -webkit-user-select: none; outline: none; color: #fff; font-family: var(--font);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .9);
+}
+.lfp:fullscreen { border-radius: 0; aspect-ratio: auto; width: 100vw; height: 100vh; }
+.lfp video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; transition: transform .2s; }
+.lfp .poster { position: absolute; inset: 0; background: #000 center / contain no-repeat; pointer-events: none; transition: opacity .3s; }
+.lfp .poster.blur::before { content: ""; position: absolute; inset: -30px; background: inherit; background-size: cover; filter: blur(30px) brightness(.45); }
+.lfp .poster.blur::after { content: ""; position: absolute; inset: 12% 0 22%; background: inherit; background-size: contain; background-position: center; background-repeat: no-repeat; border-radius: 12px; }
+.lfp .poster { z-index: 1; isolation: isolate; overflow: hidden; }
+.lfp.playing:not(.audio) .poster { opacity: 0; }
+.lfp.hide-ui { cursor: none; }
+
+/* gradients behind bars */
+.lfp .shade-top, .lfp .shade-bot { position: absolute; left: 0; right: 0; pointer-events: none; transition: opacity .25s; z-index: 3; }
+.lfp .shade-top { top: 0; height: 120px; background: linear-gradient(rgba(0, 0, 0, .75), transparent); }
+.lfp .shade-bot { bottom: 0; height: 170px; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); }
+.lfp.hide-ui .shade-top, .lfp.hide-ui .shade-bot, .lfp.hide-ui .lfp-top, .lfp.hide-ui .lfp-bottom { opacity: 0; pointer-events: none; }
+
+/* title bar */
+.lfp-top { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; transition: opacity .25s; }
+.lfp-top .t { flex: 1; min-width: 0; }
+.lfp-top .t b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.lfp-top .t span { font-size: 13px; color: rgba(255, 255, 255, .75); }
+.lfp-top .pill { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: rgba(255, 255, 255, .14); backdrop-filter: blur(6px); white-space: nowrap; }
+.lfp-top .pill.live { background: #e5193b; }
+
+/* center */
+.lfp .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 61, 90, .92); box-shadow: 0 10px 40px rgba(255, 61, 90, .5); transition: transform .15s, opacity .2s; }
+.lfp .big svg { width: 36px; height: 36px; margin-left: 4px; }
+.lfp .big:hover { transform: translate(-50%, -50%) scale(1.07); }
+.lfp.playing .big, .lfp.loading .big { opacity: 0; pointer-events: none; }
+.lfp .spin { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; z-index: 4; border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, .2); border-top-color: #fff; animation: spin .8s linear infinite; display: none; pointer-events: none; }
+.lfp.loading .spin { display: block; }
+.lfp .osd { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 6; padding: 10px 18px; border-radius: 12px;
+  background: rgba(0, 0, 0, .7); font-size: 17px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+.lfp .osd.on { opacity: 1; }
+.lfp .ripple { position: absolute; top: 0; bottom: 0; width: 35%; z-index: 2; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .3s; font-weight: 700; }
+.lfp .ripple.l { left: 0; background: radial-gradient(circle at 0 50%, rgba(255, 255, 255, .14), transparent 70%); }
+.lfp .ripple.r { right: 0; background: radial-gradient(circle at 100% 50%, rgba(255, 255, 255, .14), transparent 70%); }
+.lfp .ripple.on { opacity: 1; }
+
+/* error */
+.lfp .err { position: absolute; inset: 0; z-index: 8; display: none; place-items: center; text-align: center; padding: 20px; background: rgba(0, 0, 0, .8); }
+.lfp.has-err .err { display: grid; }
+.lfp .err b { display: block; font-size: 18px; margin-bottom: 8px; }
+.lfp .err p { color: #bbb; font-size: 14px; margin: 0 0 16px; max-width: 480px; }
+.lfp .err .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.lfp .err button { padding: 9px 16px; border-radius: 10px; background: rgba(255, 255, 255, .14); font-weight: 600; font-size: 14px; }
+.lfp .err button.p { background: var(--accent); }
+
+/* captions */
+.lfp .cc { position: absolute; left: 6%; right: 6%; bottom: 8%; z-index: 4; text-align: center; pointer-events: none; transition: bottom .25s; }
+.lfp:not(.hide-ui) .cc { bottom: 92px; }
+.lfp .cc span { display: inline; white-space: pre-line; line-height: 1.45; padding: 2px 10px; border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  background: rgba(0, 0, 0, .72); font-size: var(--cc-size, 22px); font-weight: 600; text-shadow: 0 1px 2px #000; }
+.lfp.cc-nobg .cc span { background: none; text-shadow: 0 0 4px #000, 0 0 4px #000, 0 2px 3px #000; }
+.lfp:fullscreen .cc span { font-size: calc(var(--cc-size, 22px) * 1.45); }
+
+/* bottom controls */
+.lfp-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0 16px 10px; transition: opacity .25s; }
+.lfp .seek { position: relative; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.lfp .track { position: relative; width: 100%; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .22); transition: height .15s; }
+.lfp .seek:hover .track, .lfp .seek.drag .track { height: 7px; }
+.lfp .track .buf { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .38); border-radius: 3px; }
+.lfp .track .hov { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .25); border-radius: 3px; opacity: 0; }
+.lfp .seek:hover .hov { opacity: 1; }
+.lfp .track .prog { position: absolute; left: 0; top: 0; bottom: 0; background: var(--grad); border-radius: 3px; }
+.lfp .track .knob { position: absolute; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 61, 90, .5); transform: scale(0); transition: transform .15s; }
+.lfp .seek:hover .knob, .lfp .seek.drag .knob { transform: scale(1); }
+.lfp .track .chap { position: absolute; top: 0; bottom: 0; width: 3px; background: rgba(0, 0, 0, .8); }
+.lfp .tip { position: absolute; bottom: 26px; transform: translateX(-50%); background: rgba(15, 15, 22, .95); padding: 5px 9px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; text-align: center; font-variant-numeric: tabular-nums; }
+.lfp .tip small { display: block; font-weight: 500; color: #bbb; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.lfp .seek:hover .tip, .lfp .seek.drag .tip { opacity: 1; }
+.lfp.noseek .seek { cursor: default; }
+.lfp.noseek .knob { display: none; }
+
+.lfp .bar { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.lfp .b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #fff; position: relative; }
+.lfp .b:hover { background: rgba(255, 255, 255, .12); }
+.lfp .b svg { width: 23px; height: 23px; }
+.lfp .b.on::after { content: ""; position: absolute; bottom: 5px; left: 12px; right: 12px; height: 2.5px; border-radius: 2px; background: var(--accent); }
+.lfp .time { font-size: 13.5px; font-variant-numeric: tabular-nums; margin: 0 8px; white-space: nowrap; color: #e8e8f0; }
+.lfp .time i { color: rgba(255, 255, 255, .55); font-style: normal; }
+.lfp .spacer { flex: 1; }
+.lfp .qbadge { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, .16); margin-right: 2px; }
+.lfp .vol { display: flex; align-items: center; }
+.lfp .vol input { width: 0; opacity: 0; transition: width .2s, opacity .2s; accent-color: var(--accent); cursor: pointer; }
+.lfp .vol:hover input, .lfp .vol input:focus { width: 90px; opacity: 1; margin: 0 6px; }
+
+/* menus */
+.lfp .menu { position: absolute; right: 14px; bottom: 70px; z-index: 9; min-width: 250px; max-height: calc(100% - 90px); overflow: auto;
+  background: rgba(18, 18, 26, .96); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; padding: 6px;
+  display: none; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+.lfp .menu.on { display: block; animation: rise .15s ease; }
+.lfp .menu .mh { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px; font-size: 13px; font-weight: 700; color: #aaa; border-bottom: 1px solid rgba(255, 255, 255, .07); margin-bottom: 4px; }
+.lfp .menu .mh button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; }
+.lfp .menu .mh button:hover { background: rgba(255, 255, 255, .1); }
+.lfp .menu .mh svg { width: 16px; height: 16px; }
+.lfp .mi { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 9px; font-size: 14px; }
+.lfp .mi:hover { background: rgba(255, 255, 255, .08); }
+.lfp .mi .v { margin-left: auto; color: #aaa; font-size: 13px; display: flex; align-items: center; gap: 4px; }
+.lfp .mi .v svg { width: 15px; height: 15px; }
+.lfp .mi .ic { width: 20px; height: 20px; color: #ccc; }
+.lfp .mi.sel { color: #fff; }
+.lfp .mi.sel::after { content: ""; margin-left: auto; width: 6px; height: 11px; border: solid var(--accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); margin-right: 4px; }
+.lfp .mi .tag { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: var(--grad); }
+
+@media (max-width: 680px) {
+  .lfp { border-radius: 0; margin: 0 -12px; width: calc(100% + 24px); }
+  .lfp .b { width: 34px; height: 34px; }
+  .lfp .b.opt { display: none; }
+  .lfp .time { font-size: 12px; margin: 0 4px; }
+  .lfp-top .t b { font-size: 15px; }
+}
+
+/* resume prompt */
+.lfp .resume { position: absolute; left: 20px; bottom: 84px; z-index: 7; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px;
+  border-radius: 14px; background: rgba(18, 18, 26, .94); border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
+  font-size: 14px; animation: rise .25s ease; }
+.lfp .resume b { font-variant-numeric: tabular-nums; }
+.lfp .resume button { padding: 7px 13px; border-radius: 9px; font-weight: 700; font-size: 13px; background: rgba(255, 255, 255, .12); }
+.lfp .resume button.p { background: var(--accent); }
+.lfp .resume .bar-t { position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; background: rgba(255, 255, 255, .15); border-radius: 2px; overflow: hidden; }
+.lfp .resume .bar-t i { display: block; height: 100%; background: var(--accent); animation: shrink 8s linear forwards; }
+@keyframes shrink { from { width: 100%; } to { width: 0; } }
+@media (max-width: 680px) { .lfp .resume { left: 8px; right: 8px; bottom: 70px; font-size: 13px; } }

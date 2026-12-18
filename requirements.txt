@@ -1,0 +1,12 @@
+# Extraction engine (keep it fresh: sites change often -> run update.bat)
+yt-dlp[default,curl-cffi]>=2026.12.12
+# Web server
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+# Bundled ffmpeg binary (used if ffmpeg isn't installed system-wide)
+imageio-ffmpeg>=0.5
+# AI summary (only active when ANTHROPIC_API_KEY is set)
+anthropic>=2.0
+# Tests
+pytest>=8
