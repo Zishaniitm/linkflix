@@ -224,7 +224,9 @@ export class Player {
     // auto-hide UI
     this.on(this.el, "pointermove", () => this.poke());
     this.on(this.el, "pointerdown", () => { if (this.boostCtx && this.boostCtx.state === "suspended") this.boostCtx.resume().catch(() => {}); });
-    this.on(this.el, "pointerleave", () => { if (!this.v.paused && !this.m.audio_only) this.el.classList.add("hide-ui"); });
+    // only a mouse "leaves"; a finger lifting off also fires pointerleave on phones, and hiding the
+    // controls then made Android send the tap to the video instead of the button under the finger
+    this.on(this.el, "pointerleave", (e) => { if (e.pointerType === "mouse" && !this.v.paused && !this.m.audio_only) this.el.classList.add("hide-ui"); });
     this.on(this.el, "keydown", (e) => this.key(e));
     this.on(document, "fullscreenchange", () => {
       const fs = document.fullscreenElement === this.el;

@@ -152,8 +152,11 @@ main { overflow-x: clip; }
 /* quality switch: the new stream loads hidden behind the one playing, then takes its place */
 .lfp video.incoming { opacity: 0; pointer-events: none; }
 
-/* while playing, the centre button shows "pause" together with the other controls and hides with them */
-.lfp.playing:not(.hide-ui):not(.loading):not(.audio) .big { opacity: 1; pointer-events: auto; background: rgba(10, 12, 18, .55);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(6px); }
+/* centre button: just the white play / pause icon, no circle and no blur; a large invisible tap area */
+.lfp .big, .lfp .big:hover, .lfp.playing:not(.hide-ui):not(.loading):not(.audio) .big { background: none; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; outline: none; color: #fff; -webkit-tap-highlight-color: transparent; }
+.lfp .big svg { width: 54px; height: 54px; margin-left: 4px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .7)); }
+.lfp.playing:not(.hide-ui):not(.loading):not(.audio) .big { opacity: 1; pointer-events: auto; }
 .lfp.playing .big svg { margin-left: 0; }
 .lfp.hide-ui .big { opacity: 0; pointer-events: none; }
+.lfp .big:focus-visible { outline: 2px solid var(--accent2, #4da3ff); outline-offset: 4px; }
