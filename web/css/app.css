@@ -572,8 +572,8 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: .35px rgba(0, 0, 0, .6); }
 
 /* hero tag line: three small capsules */
-.hero .eyebrow { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.hero .eyebrow span { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1);
+:is(.hero, .study-hero) .eyebrow { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+:is(.hero, .study-hero) .eyebrow span { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1);
   background: rgba(255, 255, 255, .025); color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: .12em; }
 
 /* ================================================================ CAPSULES
@@ -604,8 +604,8 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
 @media (prefers-reduced-motion: reduce) { .btn::after, .btn-primary::after, .chip::after, .icon-btn::after, .tab::after { animation: none; } }
 
 /* hero tag capsules: static glossy 3D pills (lacquered black-blue, like polished paint). Only transform moves. */
-.hero .eyebrow { gap: 10px; }
-.hero .eyebrow span {
+:is(.hero, .study-hero) .eyebrow { gap: 10px; }
+:is(.hero, .study-hero) .eyebrow span {
   position: relative; overflow: hidden; isolation: isolate; padding: 8px 16px; border-radius: 999px;
   font: 600 11px/1 var(--mono); letter-spacing: .14em; color: #eaf1ff; text-shadow: 0 1px 0 rgba(0, 0, 0, .7);
   background: linear-gradient(180deg, #24324d 0%, #121b2c 49%, #090e18 51%, #101a2d 100%);
@@ -617,20 +617,20 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
     0 6px 14px -6px rgba(0, 0, 0, .9);            /* sits on the page */
 }
 /* the gloss: a bright upper half, like a reflection on lacquer */
-.hero .eyebrow span::before {
+:is(.hero, .study-hero) .eyebrow span::before {
   content: ""; position: absolute; z-index: -1; left: 2px; right: 2px; top: 1px; height: 46%; border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .03)); pointer-events: none;
 }
 /* a reflection gliding across now and then (transform only: no repaint, no lag) */
-.hero .eyebrow span::after {
+:is(.hero, .study-hero) .eyebrow span::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 36%; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22), transparent);
   transform: translateX(-120%) skewX(-20deg); animation: tagshine 7s ease-in-out infinite;
 }
-.hero .eyebrow span:nth-child(2)::after { animation-delay: .4s; }
-.hero .eyebrow span:nth-child(3)::after { animation-delay: .8s; }
+:is(.hero, .study-hero) .eyebrow span:nth-child(2)::after { animation-delay: .4s; }
+:is(.hero, .study-hero) .eyebrow span:nth-child(3)::after { animation-delay: .8s; }
 @keyframes tagshine { 0%, 78% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(380%) skewX(-20deg); } }
-@media (prefers-reduced-motion: reduce) { .hero .eyebrow span::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.hero, .study-hero) .eyebrow span::after { animation: none; } }
 
 /* YouTube official-player fallback */
 .yt-embed { max-width: 1100px; margin: 0 auto; padding: 22px 28px 40px; }
@@ -680,7 +680,7 @@ body { overflow-x: clip; overflow-wrap: break-word; }
   .top-search { padding-left: 10px; }
   .top-search svg { display: none; }
   .top-search button { padding: 7px 12px; }
-  .hero .eyebrow span { font-size: 10.5px; padding-left: 9px; padding-right: 9px; }
+  :is(.hero, .study-hero) .eyebrow span { font-size: 10.5px; padding-left: 9px; padding-right: 9px; }
   .vactions .btn svg { display: none; }
 }
 
@@ -702,3 +702,20 @@ html { scroll-behavior: smooth; }
 }
 .hero::before { filter: none; }                       /* the gradients are already soft */
 .credit::before { will-change: auto; }
+
+/* phones: the link box becomes a rounded card, so the buttons stay inside its edge */
+@media (max-width: 680px) {
+  .paste { border-radius: 22px; padding: 8px; gap: 8px; }
+  .paste input { padding: 12px 12px 10px; font-size: 16px; }
+  .paste .ghost, .paste .btn-primary { min-height: 46px; }
+  .paste .btn-primary { padding: 12px 18px; }
+}
+
+/* touch screens keep :hover after a tap, which left the running ring stuck on the last button pressed */
+@media (hover: none) {
+  .btn:hover::after, .btn-primary:hover::after, .chip:hover::after, .icon-btn:hover::after, .tab:hover::after,
+  .seg button:hover::after, .paste .ghost:hover::after, .top-search button:hover::after, .row .dl:hover::after,
+  .row .fmts a:hover::after, .container-pick button:hover::after, .tools-nav a:hover::after, .err-card .acts a:hover::after {
+    opacity: 0; animation-play-state: paused; }
+  .btn-primary:hover { transform: none; }
+}

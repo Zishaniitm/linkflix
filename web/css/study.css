@@ -233,3 +233,6 @@ body.focus .top-search, body.focus footer, body.focus .site-footer { display: no
   .sc-go { display: none; }
   .sk-stage canvas { max-height: calc(100vh - 190px); }
 }
+
+/* lecture page: no link box in the bar, so keep the buttons on the right */
+body.focus .topbar { justify-content: space-between; }
