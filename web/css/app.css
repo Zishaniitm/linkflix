@@ -603,43 +603,34 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
 .chip:not(a):not(.try)::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .btn::after, .btn-primary::after, .chip::after, .icon-btn::after, .tab::after { animation: none; } }
 
-/* hero tag capsules: glossy black-blue glass with a white top shine and a soft blue glow */
+/* hero tag capsules: static glossy 3D pills (lacquered black-blue, like polished paint). Only transform moves. */
 .hero .eyebrow { gap: 10px; }
 .hero .eyebrow span {
-  position: relative; overflow: hidden; padding: 8px 16px; border-radius: 999px;
-  font: 600 11px/1 var(--mono); letter-spacing: .14em; color: #eef4ff;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .8), 0 0 10px rgba(120, 170, 255, .55);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .02) 48%, rgba(0, 0, 0, 0) 52%),
-    linear-gradient(180deg, #1c2a44 0%, #0d1526 50%, #05080f 100%);
-  border: 1px solid rgba(140, 185, 255, .38);
+  position: relative; overflow: hidden; isolation: isolate; padding: 8px 16px; border-radius: 999px;
+  font: 600 11px/1 var(--mono); letter-spacing: .14em; color: #eaf1ff; text-shadow: 0 1px 0 rgba(0, 0, 0, .7);
+  background: linear-gradient(180deg, #24324d 0%, #121b2c 49%, #090e18 51%, #101a2d 100%);
+  border: 1px solid rgba(255, 255, 255, .13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .45),      /* sharp top edge highlight */
-    inset 0 -2px 6px rgba(0, 0, 0, .75),          /* dark bottom shading */
-    inset 0 0 12px rgba(47, 128, 255, .22),       /* blue inner light */
-    0 0 0 1px rgba(0, 0, 0, .6),
-    0 6px 16px -6px rgba(0, 0, 0, .9),
-    0 0 18px -2px rgba(47, 128, 255, .55);        /* outer glow */
-  animation: tagglow 3.2s ease-in-out infinite;
+    inset 0 1px 0 rgba(255, 255, 255, .32),       /* polished top edge */
+    inset 0 -1px 0 rgba(110, 165, 255, .28),      /* blue rim along the bottom */
+    0 1px 0 rgba(0, 0, 0, .8),
+    0 6px 14px -6px rgba(0, 0, 0, .9);            /* sits on the page */
 }
-.hero .eyebrow span:nth-child(2) { animation-delay: .5s; }
-.hero .eyebrow span:nth-child(3) { animation-delay: 1s; }
-/* glossy shine sweeping across now and then */
+/* the gloss: a bright upper half, like a reflection on lacquer */
+.hero .eyebrow span::before {
+  content: ""; position: absolute; z-index: -1; left: 2px; right: 2px; top: 1px; height: 46%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .03)); pointer-events: none;
+}
+/* a reflection gliding across now and then (transform only: no repaint, no lag) */
 .hero .eyebrow span::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
-  transform: skewX(-20deg); animation: tagshine 4.5s ease-in-out infinite;
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 36%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22), transparent);
+  transform: translateX(-120%) skewX(-20deg); animation: tagshine 7s ease-in-out infinite;
 }
-.hero .eyebrow span:nth-child(2)::after { animation-delay: .35s; }
-.hero .eyebrow span:nth-child(3)::after { animation-delay: .7s; }
-@keyframes tagglow {
-  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 6px rgba(0, 0, 0, .75), inset 0 0 12px rgba(47, 128, 255, .22),
-    0 0 0 1px rgba(0, 0, 0, .6), 0 6px 16px -6px rgba(0, 0, 0, .9), 0 0 14px -3px rgba(47, 128, 255, .45); }
-  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 6px rgba(0, 0, 0, .75), inset 0 0 16px rgba(47, 128, 255, .35),
-    0 0 0 1px rgba(0, 0, 0, .6), 0 6px 16px -6px rgba(0, 0, 0, .9), 0 0 24px 0 rgba(47, 128, 255, .7); }
-}
-@keyframes tagshine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
-@media (prefers-reduced-motion: reduce) { .hero .eyebrow span, .hero .eyebrow span::after { animation: none; } }
+.hero .eyebrow span:nth-child(2)::after { animation-delay: .4s; }
+.hero .eyebrow span:nth-child(3)::after { animation-delay: .8s; }
+@keyframes tagshine { 0%, 78% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(380%) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .hero .eyebrow span::after { animation: none; } }
 
 /* YouTube official-player fallback */
 .yt-embed { max-width: 1100px; margin: 0 auto; padding: 22px 28px 40px; }
@@ -692,3 +683,22 @@ body { overflow-x: clip; overflow-wrap: break-word; }
   .hero .eyebrow span { font-size: 10.5px; padding-left: 9px; padding-right: 9px; }
   .vactions .btn svg { display: none; }
 }
+
+/* ---------------------------------------------------------------- wordmark, FAQ, smooth & light */
+.brand span { letter-spacing: .1px; }
+.brand b { margin-left: .07em; }                      /* "Link Box": a slight gap */
+
+.faq details { overflow: hidden; }
+.faq summary::after { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.faq details[open] summary::after { content: "+"; transform: rotate(45deg); }
+.faq summary { -webkit-user-select: none; user-select: none; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* blur behind the sticky bar is costly while scrolling on phones/tablets: use a solid bar there */
+.topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8, 9, 10, .96); }
+@media (min-width: 1100px) and (hover: hover) {
+  .topbar { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(8, 9, 10, .82); }
+}
+.hero::before { filter: none; }                       /* the gradients are already soft */
+.credit::before { will-change: auto; }

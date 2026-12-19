@@ -1,24 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- LinkBox: an open box whose lid carries the play button. -->
+  <!-- LinkBox: a glossy 3D box (car-paint blue) with a chrome chain link on the lid. -->
   <defs>
-    <linearGradient id="lid" x1="14" y1="12" x2="50" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#b9d6ff"/><stop offset="1" stop-color="#6aa8ff"/>
+    <linearGradient id="top" x1="15.5" y1="22.5" x2="48.5" y2="22.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8cbcff"/><stop offset=".55" stop-color="#4d92ff"/><stop offset="1" stop-color="#2f74f0"/>
     </linearGradient>
-    <linearGradient id="left" x1="15" y1="26" x2="32" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3d8bff"/><stop offset="1" stop-color="#2066e0"/>
+    <linearGradient id="left" x1="0" y1="22" x2="0" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f78ff"/><stop offset=".6" stop-color="#1a4fd0"/><stop offset="1" stop-color="#0c2a80"/>
     </linearGradient>
-    <linearGradient id="right" x1="49" y1="26" x2="32" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1e57c8"/><stop offset="1" stop-color="#123a8c"/>
+    <linearGradient id="right" x1="0" y1="22" x2="0" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#173fa6"/><stop offset=".6" stop-color="#0d2a78"/><stop offset="1" stop-color="#061647"/>
     </linearGradient>
-    <radialGradient id="glow" cx="32" cy="29" r="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#dcecff"/><stop offset=".55" stop-color="#6aa8ff" stop-opacity=".75"/><stop offset="1" stop-color="#2f80ff" stop-opacity="0"/>
+    <!-- glossy reflection streaks, like light on a polished car body -->
+    <linearGradient id="streakL" x1="15.5" y1="26" x2="32" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".34" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="streakR" x1="48.5" y1="26" x2="32" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="27" cy="18" r="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e3edff"/><stop offset=".55" stop-color="#b9cdee"/><stop offset="1" stop-color="#f4f8ff"/>
+    </linearGradient>
+    <linearGradient id="edgeV" x1="0" y1="32" x2="0" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cfe2ff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe2ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="32" cy="53" r="18" gradientTransform="matrix(1 0 0 .22 0 41.3)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cl"><path d="M15.55 22.5 32 32V51L15.55 41.5Z"/></clipPath>
+    <clipPath id="cr"><path d="M32 32 48.45 22.5V41.5L32 51Z"/></clipPath>
+    <clipPath id="ct"><path d="M32 13 48.45 22.5 32 32 15.55 22.5Z"/></clipPath>
+    <clipPath id="over"><rect x="50" y="50" width="16" height="40"/></clipPath>
   </defs>
+
   <rect width="64" height="64" rx="14" fill="#0b0d10"/>
   <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#262a31" stroke-width="1.5"/>
-  <path d="M32 18.6 50.5 28.4 32 38.2 13.5 28.4Z" fill="url(#glow)"/>
-  <path d="M14.7 27.6 31.2 37.1V55.4L14.7 45.9Z" fill="url(#left)"/>
-  <path d="M49.3 27.6 32.8 37.1V55.4L49.3 45.9Z" fill="url(#right)"/>
-  <path d="M32 11.5 49.3 21.5 32 31.5 14.7 21.5Z" fill="url(#lid)"/>
-  <path d="M32.7 17.2 23.7 22.4 36.5 24.6Z" fill="#0b0d10" stroke="#0b0d10" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="53" rx="18" ry="4" fill="url(#shadow)"/>
+
+  <!-- body -->
+  <g stroke-linejoin="round" stroke-width="1.2">
+    <path d="M15.55 22.5 32 32V51L15.55 41.5Z" fill="url(#left)" stroke="url(#left)"/>
+    <path d="M32 32 48.45 22.5V41.5L32 51Z" fill="url(#right)" stroke="url(#right)"/>
+    <path d="M32 13 48.45 22.5 32 32 15.55 22.5Z" fill="url(#top)" stroke="url(#top)"/>
+  </g>
+  <path d="M15.55 22.5 32 32V51L15.55 41.5Z" fill="url(#streakL)" clip-path="url(#cl)"/>
+  <path d="M32 32 48.45 22.5V41.5L32 51Z" fill="url(#streakR)" clip-path="url(#cr)"/>
+  <path d="M32 13 48.45 22.5 32 32 15.55 22.5Z" fill="url(#sheen)" clip-path="url(#ct)"/>
+
+  <!-- chrome chain link lying on the lid (drawn in lid coordinates) -->
+  <g transform="matrix(.1645 .095 -.1645 .095 32 13)" fill="none" stroke-width="12">
+    <g stroke="#0a2466" stroke-opacity=".55" transform="translate(3 5)">
+      <rect x="5" y="22" width="53" height="56" rx="27"/><rect x="42" y="22" width="53" height="56" rx="27"/>
+    </g>
+    <rect x="5" y="22" width="53" height="56" rx="27" stroke="url(#chrome)"/>
+    <rect x="42" y="22" width="53" height="56" rx="27" stroke="url(#chrome)"/>
+    <rect x="5" y="22" width="53" height="56" rx="27" stroke="url(#chrome)" clip-path="url(#over)"/>
+  </g>
+
+  <!-- polished edges -->
+  <path d="M15.8 22.6 32 31.9 48.2 22.6" fill="none" stroke="#e8f1ff" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <path d="M32 32.2V50.6" stroke="url(#edgeV)" stroke-width=".7" stroke-linecap="round"/>
+  <path d="M16.2 22.3 32 13.2 47.8 22.3" fill="none" stroke="#fff" stroke-width=".45" stroke-linecap="round" opacity=".55"/>
 </svg>

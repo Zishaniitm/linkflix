@@ -851,3 +851,32 @@ featuresReady.then((h) => {
   document.getElementById("engine").textContent = `${h.sites.toLocaleString()} supported sites · yt-dlp ${h.yt_dlp}`;
   if (h.public) document.getElementById("openAccounts").hidden = h.admin === "off";
 });
+
+// FAQ: one answer open at a time, opening and closing with a smooth height animation.
+const FAQ_EASE = { duration: 280, easing: "cubic-bezier(.2,.7,.2,1)" };
+function faqClose(d) {
+  if (!d.open || d.dataset.closing) return;
+  d.dataset.closing = "1";
+  const from = d.offsetHeight;
+  const to = d.querySelector("summary").offsetHeight + (d.offsetHeight - d.clientHeight);
+  d.getAnimations().forEach((a) => a.cancel());
+  d.animate({ height: [`${from}px`, `${to}px`] }, FAQ_EASE).onfinish = () => { d.open = false; delete d.dataset.closing; };
+}
+function faqOpen(d) {
+  const from = d.offsetHeight;
+  d.open = true;
+  const to = d.offsetHeight;
+  d.getAnimations().forEach((a) => a.cancel());
+  d.animate({ height: [`${from}px`, `${to}px`] }, FAQ_EASE);
+}
+document.addEventListener("click", (e) => {
+  const sum = e.target.closest(".faq summary");
+  if (!sum) return;
+  e.preventDefault();
+  const d = sum.parentElement;
+  if (d.open && !d.dataset.closing) { faqClose(d); return; }
+  d.closest(".faq")?.querySelectorAll("details[open]").forEach((o) => o !== d && faqClose(o));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { d.open = true; return; }
+  delete d.dataset.closing;
+  faqOpen(d);
+});
