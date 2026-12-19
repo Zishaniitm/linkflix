@@ -151,3 +151,9 @@
 main { overflow-x: clip; }
 /* quality switch: the new stream loads hidden behind the one playing, then takes its place */
 .lfp video.incoming { opacity: 0; pointer-events: none; }
+
+/* while playing, the centre button shows "pause" together with the other controls and hides with them */
+.lfp.playing:not(.hide-ui):not(.loading):not(.audio) .big { opacity: 1; pointer-events: auto; background: rgba(10, 12, 18, .55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(6px); }
+.lfp.playing .big svg { margin-left: 0; }
+.lfp.hide-ui .big { opacity: 0; pointer-events: none; }

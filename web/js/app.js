@@ -903,7 +903,6 @@ route();
 pollDownloads(false);
 featuresReady.then((h) => {
   if (!h.yt_dlp) { toast("Can't reach the LinkBox server. Check your connection.", "err"); return; }
-  document.getElementById("engine").textContent = `${h.sites.toLocaleString()} supported sites · yt-dlp ${h.yt_dlp}`;
   if (h.public) document.getElementById("openAccounts").hidden = h.admin === "off";
 });
 

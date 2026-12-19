@@ -719,3 +719,8 @@ html { scroll-behavior: smooth; }
     opacity: 0; animation-play-state: paused; }
   .btn-primary:hover { transform: none; }
 }
+
+/* footer: only the credit capsule, centred and a little wider */
+.foot { justify-content: center; padding: 26px 16px 30px; }
+.foot .credit { margin: 0 auto; gap: 20px; padding: 7px 10px 7px 7px; }
+.foot .credit-t { padding: 0 6px; }

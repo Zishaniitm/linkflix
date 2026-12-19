@@ -219,7 +219,7 @@ LEGAL = {
 <li><b>On the server:</b> files you ask us to prepare are stored temporarily and deleted automatically{ttl}. Links you paste are processed to find the video and are not sold or shared.</li>
 <li><b>Statistics:</b> we count page views and daily visitors without cookies and without storing IP addresses.{analytics}</li></ul>
 <h2>Third parties</h2>
-<p>When you open a link, our server contacts the website that hosts the video. AI summaries send the video transcript to Anthropic's API to generate the text.</p>
+<p>When you open a link, our server reads it with the open-source tool yt-dlp, which supports more than 1,700 websites, and contacts the website that hosts the video. AI summaries send the video transcript to Anthropic's API to generate the text.</p>
 <h2>Contact</h2><p>{contact}</p>"""),
     "terms": ("Terms of Use", """
 <p>By using {site} you agree to these terms.</p>

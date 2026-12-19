@@ -190,13 +190,22 @@ export class Player {
     this.on(this.$(".b-pip"), "click", () => this.togglePip());
     this.on(ui.full, "click", () => this.toggleFull());
 
-    // click on video area: play/pause; double click: fullscreen; double click sides: ±10s
-    let clickTimer = null;
+    // tap on the video area shows or hides the controls; it never plays or pauses.
+    // Only the centre button (and the play button in the bar) play and pause.
+    // Double click: fullscreen; double click on the sides: ±10s.
+    let clickTimer = null, uiWasHidden = false;
+    this.on(this.el, "pointerdown", () => { uiWasHidden = this.el.classList.contains("hide-ui"); }, true);
     this.on(this.el, "click", (e) => {
-      if (e.target.closest(".lfp-bottom, .menu, .big, .err, .lfp-top, .resume")) return;
+      if (e.target.closest(".lfp-bottom, .menu, .big, .err, .resume, .lfp-top :is(button, a, select, input)")) return;
       if (this.ui.menu.classList.contains("on")) { this.closeMenu(); return; }
       if (clickTimer) return;
-      clickTimer = setTimeout(() => { clickTimer = null; this.toggle(); }, 220);
+      const hidden = uiWasHidden;
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        if (hidden || this.v.paused || this.m.audio_only) { this.poke(); return; }
+        clearTimeout(this.hideTimer);
+        this.el.classList.add("hide-ui");
+      }, 220);
     });
     this.on(this.el, "dblclick", (e) => {
       if (e.target.closest(".lfp-bottom, .menu, .big, .err, .lfp-top")) return;
@@ -540,6 +549,8 @@ export class Player {
     this.el.classList.toggle("playing", playing);
     this.ui.play.innerHTML = svg(playing ? "pause" : "play");
     this.ui.play.title = playing ? "Pause (k)" : "Play (k)";
+    this.ui.big.innerHTML = svg(playing ? "pause" : "play");
+    this.ui.big.setAttribute("aria-label", playing ? "Pause" : "Play");
     if (!playing) this.el.classList.remove("hide-ui"); else this.poke();
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
   }
