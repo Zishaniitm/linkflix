@@ -20,6 +20,7 @@ fi
 echo "== 5/5 Start automatically when the tablet restarts (needs the Termux:Boot app)"
 mkdir -p ~/.termux/boot
 cp tools/tablet/boot.sh ~/.termux/boot/linkflix
+git config core.fileMode false
 chmod +x ~/.termux/boot/linkflix tools/tablet/*.sh
 echo
 echo "Done. Next: fill in .env (nano .env), then start with:  bash tools/tablet/start.sh"

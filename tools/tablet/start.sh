@@ -18,7 +18,8 @@ bash tools/tablet/stop.sh quiet
 echo $$ > "$LOG/start.pid"
 
 echo "Updating LinkFlix and yt-dlp…"
-git pull --ff-only -q 2>/dev/null || echo "  (couldn't update the code; starting the current version)"
+git config core.fileMode false   # chmod +x by setup.sh is not a local change
+git pull --ff-only -q || echo "  (couldn't update the code; starting the current version)"
 pip install -q -U "yt-dlp[default]" 2>/dev/null || true
 
 ( while true; do python -m server >> "$LOG/server.log" 2>&1; echo "server stopped, restarting" >> "$LOG/server.log"; sleep 3; done ) &
