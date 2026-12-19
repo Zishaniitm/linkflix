@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- androidbrowserhelper reads these as color resources (a raw "#..." value in the manifest crashes the app on launch) -->
+    <color name="colorPrimary">#08090A</color>
+    <color name="navigationColor">#08090A</color>
+    <color name="backgroundColor">#08090A</color>
+</resources>
