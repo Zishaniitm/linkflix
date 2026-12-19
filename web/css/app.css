@@ -647,3 +647,48 @@ a.chip:hover, .chip.try:hover { color: #fff; border-color: rgba(47, 128, 255, .6
   border: 1px solid var(--line); box-shadow: 0 0 40px -14px rgba(47, 128, 255, .45); }
 .yt-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .yt-note { color: var(--muted); font-size: 13.5px; margin: 14px 0 0; }
+
+/* ---------------------------------------------------------------- every screen size: phones, tablets, desktops */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; overflow-wrap: break-word; }
+* { -webkit-tap-highlight-color: transparent; }
+.top-search { min-width: 0; }                       /* the link box shrinks instead of pushing buttons off-screen */
+.top-actions { flex: none; }
+.topbar { padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); }
+.drawer { visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+.drawer.on { visibility: visible; transition: transform .25s ease; }
+.drawer { padding-bottom: env(safe-area-inset-bottom); }
+.yt-embed { width: 100%; }
+
+/* tablets (Galaxy Tab, iPad) */
+@media (max-width: 1100px) {
+  .section, .watch, .yt-embed { padding-left: 22px; padding-right: 22px; }
+  .hero { padding-top: 72px; }
+}
+/* phones */
+@media (max-width: 680px) {
+  .topbar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  body.home .top-search { display: none; }
+  body.home .topbar { justify-content: space-between; }
+  body.home .brand span { display: inline; font-size: 19px; }
+  .section, .watch, .yt-embed { padding-left: 16px; padding-right: 16px; }
+  .hero { padding: 44px 16px 34px; }
+  .hero h1 { letter-spacing: -1.2px; }
+  .hero p.sub { font-size: 16px; margin-bottom: 26px; }
+  .section-head h2 { font-size: 20px; }
+  .feature { padding: 18px; }
+  .vactions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .vactions .btn { justify-content: center; padding-left: 8px; padding-right: 8px; font-size: 13px; white-space: nowrap; }
+  .vactions .btn svg { width: 17px; height: 17px; }
+}
+/* small phones (360px and below) */
+@media (max-width: 380px) {
+  .topbar { gap: 8px; }
+  .top-actions { gap: 2px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .top-search { padding-left: 10px; }
+  .top-search svg { display: none; }
+  .top-search button { padding: 7px 12px; }
+  .hero .eyebrow span { font-size: 10.5px; padding-left: 9px; padding-right: 9px; }
+  .vactions .btn svg { display: none; }
+}
