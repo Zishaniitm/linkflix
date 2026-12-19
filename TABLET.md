@@ -119,7 +119,7 @@ Termux:Boot की वजह से LinkBox **अपने-आप** शुरू
 
 ## रोज़ के काम: कुछ नहीं
 
-- **Updates अपने-आप:** हर बार LinkBox शुरू होने पर नया code (`git pull`) और नया yt-dlp अपने-आप आ जाता है। मैं GitHub पर जो भी सुधार push करूँगा, वे टैबलेट पर अगले restart में आ जाएँगे।
+- **Updates अपने-आप:** LinkBox हर 15 मिनट में GitHub देखता है। नया version मिलने पर वह खुद `git pull` करके सिर्फ़ server को restart करता है (public address वही रहता है)। yt-dlp रोज़ एक बार अपने-आप update होता है।
 - **अभी update करना हो:** Termux में `bash tools/tablet/start.sh` फिर से चलाएँ।
 - **बंद करना:** `bash tools/tablet/stop.sh`
 

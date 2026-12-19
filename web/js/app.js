@@ -2,6 +2,7 @@
 import { api, ApiError, esc, fmtBytes, fmtCount, fmtTime } from "./api.js";
 import { Player } from "./player.js";
 import { renderAccounts } from "./accounts.js";
+import { initStudy, leaveStudy, renderStudy } from "./study.js";
 
 const view = document.getElementById("view");
 const PAGE = window.LF_PAGE || { slug: "" };
@@ -314,6 +315,8 @@ function renderHome() {
       <span class="step"><span class="dot"></span>Preparing player</span>
     </div>
     <div class="err-card" id="errCard" hidden></div>
+    <a class="study-cta" href="#/study"><span class="sc-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="sc-text"><b>Study Mode</b><small>Lectures &amp; playlists with progress tracking, notes, AI notes and quizzes</small></span><span class="sc-go">Open →</span></a>
     <div class="sites">
       ${SITES.map(([s, slug]) => slug ? `<a class="chip" href="/${slug}">${esc(s)}</a>` : `<span class="chip">${esc(s)}</span>`).join("")}
     </div>
@@ -875,13 +878,16 @@ function route() {
   if (PAGE.legal && (h === "#/" || h === "#")) { document.body.classList.add("legal-page"); return; } // server-rendered text
   closeDrawer();
   if (!h.startsWith("#/watch/")) destroyPlayer();
+  leaveStudy();
   window.scrollTo(0, 0);
-  if (h.startsWith("#/watch/")) renderWatch(h.slice(8));
+  if (h === "#/study" || h.startsWith("#/study/")) renderStudy(h.slice(8));
+  else if (h.startsWith("#/watch/")) renderWatch(h.slice(8));
   else if (h.startsWith("#/yt/")) renderYouTubeEmbed(h.slice(5));
   else if (h === "#/list") renderPlaylist();
   else if (h === "#/accounts") renderAccounts(view, toast);
   else renderHome();
 }
+initStudy({ view, toast, ICON, youtubeId, loadYouTubeApi });
 window.addEventListener("hashchange", route);
 route();
 // Opened as a share target (mobile "Share → LinkBox") or with ?url=… : open that link right away.

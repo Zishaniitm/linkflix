@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
-from . import accounts, ai, config, relay, seo, stats, streaming, subs, ytgemini
+from . import accounts, ai, config, relay, seo, stats, streaming, study, subs, ytgemini
 from .downloads import manager
 from .errors import AppError
 from .extractor import Media, store
@@ -315,6 +315,53 @@ async def yt_summary(vid: str, body: YtBody, request: Request):
     ai.limit.check(client_ip(request))
     stats.hit("ai")
     return {"summary": await asyncio.to_thread(ytgemini.summary, vid, body.out, body.duration)}
+
+
+class StudyBody(BaseModel):
+    kind: str                     # "notes" or "quiz"
+    vid: str | None = None        # LinkBox media id, when this server could open the lecture
+    yt: str | None = None         # YouTube id, for Gemini to watch when there is no transcript here
+    title: str = ""
+    duration: float | None = None
+    out: str = "en"
+    n: int = 8
+
+
+@app.post("/api/study/ai")
+async def study_ai(body: StudyBody, request: Request):
+    """Short notes, key points and a concept map, or a quiz, from what the teacher says."""
+    if body.kind not in ("notes", "quiz"):
+        raise AppError("bad_request", "Unknown study tool.", status=400)
+    if not (ai.summary_available() or ytgemini.available()):
+        raise AppError("ai_off", "AI study tools are unavailable right now.", "Please check back a little later.", 501)
+    out = body.out if body.out in study.LANG else "en"
+    n = max(3, min(20, body.n))
+    ai.limit.check(client_ip(request))
+    stats.hit("ai")
+    m = _media(body.vid) if body.vid else None
+    yt = body.yt
+    if m is not None:
+        if not yt and (m.info.get("extractor_key") or "").lower() == "youtube":
+            yt = m.info.get("id")
+        cues = ai.stt_cues(m.vid) if ai.stt_status(m.vid) else []
+        track = None if cues else study.pick_track(m)
+        if track:
+            try:
+                cues = await load_cues(m, *track)
+            except AppError as exc:
+                log.info("study: captions unavailable for %s (%s)", m.vid, exc.code)
+        if cues and ai.summary_available():
+            if body.kind == "notes":
+                return {"notes": await asyncio.to_thread(study.notes_from_cues, m, cues, out), "source": "captions"}
+            return {"questions": await asyncio.to_thread(study.quiz_from_cues, m, cues, n, out), "source": "captions"}
+    if yt and ytgemini.available():
+        title = body.title or (m.info.get("title") if m else "") or ""
+        duration = body.duration or (m.info.get("duration") if m else None)
+        if body.kind == "notes":
+            return {"notes": await asyncio.to_thread(study.notes_from_youtube, yt, title, out, duration), "source": "video"}
+        return {"questions": await asyncio.to_thread(study.quiz_from_youtube, yt, title, n, out, duration), "source": "video"}
+    raise AppError("no_transcript", "This lecture has no captions, so notes can't be made yet.",
+                   "Open it on the watch page and use \"Generate a new transcript with AI\", then try again.", 422)
 
 
 @app.post("/api/ai/transcribe/{vid}")

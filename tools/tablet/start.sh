@@ -3,6 +3,8 @@
 #   * the web server (restarted if it ever stops)
 #   * a free Cloudflare quick tunnel that gives it a public https address
 #   * every 2 minutes, tells the Render site that address, so it passes visitors' work here
+#   * every 15 minutes, checks GitHub for a new LinkBox version; if there is one, it updates and restarts
+#     just the web server (the public address stays the same). yt-dlp is updated once a day.
 # Run:  bash tools/tablet/start.sh        Stop:  bash tools/tablet/stop.sh
 cd "$(dirname "$0")/../.."
 ROOT="$(pwd)"
@@ -28,8 +30,21 @@ echo $! > "$LOG/server.pid"
 echo $! > "$LOG/tunnel.pid"
 
 echo "Waiting for the public address…"
-LAST=""; NEXT=0
+LAST=""; NEXT=0; CHECK=$(( $(date +%s) + 900 )); YTDLP=$(( $(date +%s) + 86400 ))
 while true; do
+  if [ "$(date +%s)" -ge "$CHECK" ]; then
+    CHECK=$(( $(date +%s) + 900 ))
+    if git fetch -q 2>/dev/null && [ "$(git rev-parse HEAD)" != "$(git rev-parse '@{u}' 2>/dev/null)" ]; then
+      if git pull --ff-only -q 2>/dev/null; then
+        echo "$(date '+%F %T') new LinkBox version $(git rev-parse --short HEAD); restarting the server"
+        pkill -f "python -m server" 2>/dev/null || true   # the loop above starts it again with the new code
+      fi
+    fi
+  fi
+  if [ "$(date +%s)" -ge "$YTDLP" ]; then
+    YTDLP=$(( $(date +%s) + 86400 ))
+    pip install -q -U "yt-dlp[default]" 2>/dev/null && pkill -f "python -m server" 2>/dev/null || true
+  fi
   URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG/tunnel.log" 2>/dev/null | tail -1)
   NOW=$(date +%s)
   if [ -n "$URL" ] && { [ "$URL" != "$LAST" ] || [ "$NOW" -ge "$NEXT" ]; }; then

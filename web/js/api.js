@@ -108,6 +108,7 @@ export const api = {
   testNetwork: () => request("POST", "/api/settings/test"),
   downloads: () => request("GET", "/api/downloads"),
   startDownload: (body) => request("POST", "/api/downloads", body),
+  study: (body) => request("POST", "/api/study/ai", body),
   cancelDownload: (id) => request("POST", `/api/downloads/${id}/cancel`),
   deleteDownload: (id) => request("DELETE", `/api/downloads/${id}`),
 };

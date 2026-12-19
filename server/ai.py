@@ -133,14 +133,26 @@ def summarize(media: Media, cues: list, lang_key: str, out_lang: str) -> str:
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
-def _ask_gemini(prompt: str) -> str:
+def ask(prompt: str, system: str, max_tokens: int = 4000, json_mode: bool = False) -> str:
+    """One question to whichever AI service this server has (Gemini first, then Claude)."""
+    provider = summary_provider()
+    if not provider:
+        raise AppError("ai_off", "AI features are unavailable right now.", "Please check back a little later.", 501)
+    if provider == "gemini":
+        return _ask_gemini(prompt, system, max_tokens, json_mode)
+    return _ask_claude(prompt, system, max_tokens)
+
+
+def _ask_gemini(prompt: str, system: str = SYSTEM, max_tokens: int = 4000, json_mode: bool = False) -> str:
     import httpx
 
     body = {
-        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.4, "thinkingConfig": {"thinkingLevel": "low"}},
+        "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.4, "thinkingConfig": {"thinkingLevel": "low"}},
     }
+    if json_mode:
+        body["generationConfig"]["responseMimeType"] = "application/json"
     url = GEMINI_URL.format(model=config.GEMINI_MODEL)
     headers = {"x-goog-api-key": config.GEMINI_KEY}
     try:
@@ -161,8 +173,8 @@ def _ask_gemini(prompt: str) -> str:
             msg = r.json()["error"]["message"]
         except (ValueError, KeyError, TypeError):
             msg = r.text
-        log.warning("Gemini summary failed (%s): %s", r.status_code, msg[:300])
-        raise AppError("ai_failed", "The AI summary failed.", msg[:160], 502)
+        log.warning("Gemini request failed (%s): %s", r.status_code, msg[:300])
+        raise AppError("ai_failed", "The AI request failed.", "Please try again.", 502)
     data = r.json()
     if data.get("promptFeedback", {}).get("blockReason"):
         raise AppError("ai_refused", "The AI declined to summarize this video.", status=422)
@@ -173,14 +185,14 @@ def _ask_gemini(prompt: str) -> str:
     return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 
 
-def _ask_claude(prompt: str) -> str:
+def _ask_claude(prompt: str, system: str = SYSTEM, max_tokens: int = 4000) -> str:
     import anthropic
 
     try:
         resp = _get_client().beta.messages.create(
             model=config.AI_MODEL,
-            max_tokens=4000,
-            system=SYSTEM,
+            max_tokens=max_tokens,
+            system=system,
             output_config={"effort": "low"},  # summaries don't need deep reasoning; keeps cost/latency low
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -193,11 +205,11 @@ def _ask_claude(prompt: str) -> str:
         raise AppError("ai_busy", "The AI service is busy right now.", "Try again in a minute.", 503)
     except anthropic.APIStatusError as exc:
         log.warning("summary failed: %s", exc)
-        raise AppError("ai_failed", "The AI summary failed.", str(exc.message)[:160], 502)
+        raise AppError("ai_failed", "The AI request failed.", "Please try again.", 502)
     except anthropic.APIConnectionError:
         raise AppError("ai_offline", "Couldn't reach the AI service.", "Check the server's internet connection.", 502)
     if resp.stop_reason == "refusal":
-        raise AppError("ai_refused", "The AI declined to summarize this video.", status=422)
+        raise AppError("ai_refused", "The AI declined to process this video.", status=422)
     return "".join(b.text for b in resp.content if b.type == "text").strip()
 
 

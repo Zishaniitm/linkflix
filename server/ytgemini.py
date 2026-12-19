@@ -64,12 +64,25 @@ def _clock(s: float) -> str:
     return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
 
 
-def _ask(vid: str, prompt: str, max_tokens: int) -> str:
+def _ask(vid: str, prompt: str, max_tokens: int, json_mode: bool = False) -> str:
     media = {"fileData": {"fileUri": f"https://www.youtube.com/watch?v={vid}", "mimeType": "video/*"}}
-    return _generate(media, prompt, max_tokens)
+    return _generate(media, prompt, max_tokens, json_mode)
 
 
-def _generate(media_part: dict, prompt: str, max_tokens: int) -> str:
+def ask_video(vid: str, prompt: str, max_tokens: int, json_mode: bool = False) -> str:
+    """Ask Gemini about a public YouTube video (Study Mode notes and quizzes)."""
+    return _ask(_check_id(vid), prompt, max_tokens, json_mode)
+
+
+def rescale(text: str, duration: float | None) -> str:
+    """Fix [m:ss] times Gemini wrote while watching, using the video's real length."""
+    f = _scale([_secs(t) for t in _TS_RE.findall(text)], duration)
+    if f == 1.0:
+        return text
+    return _TS_RE.sub(lambda m: f"[{_clock(_secs(m.group(1)) * f)}]", text)
+
+
+def _generate(media_part: dict, prompt: str, max_tokens: int, json_mode: bool = False) -> str:
     if not available():
         raise AppError("ai_off", "Transcripts and summaries for this video are unavailable right now.",
                        "Please check back a little later.", 503)
@@ -79,6 +92,8 @@ def _generate(media_part: dict, prompt: str, max_tokens: int) -> str:
                              "mediaResolution": "MEDIA_RESOLUTION_LOW",  # ~100 tokens/s: fits long lectures
                              "thinkingConfig": {"thinkingLevel": "low"}},
     }
+    if json_mode:
+        body["generationConfig"]["responseMimeType"] = "application/json"
     try:
         with httpx.Client(timeout=600) as c:
             r = c.post(URL.format(model=config.GEMINI_VIDEO_MODEL), json=body,
