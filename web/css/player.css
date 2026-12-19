@@ -126,8 +126,6 @@
 .lfp .resume b { font-variant-numeric: tabular-nums; }
 .lfp .resume button { padding: 7px 13px; border-radius: 9px; font-weight: 700; font-size: 13px; background: rgba(255, 255, 255, .12); }
 .lfp .resume button.p { background: var(--accent); }
-.lfp .resume .bar-t { position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; background: rgba(255, 255, 255, .15); border-radius: 2px; overflow: hidden; }
-.lfp .resume .bar-t i { display: block; height: 100%; background: var(--accent); animation: shrink 8s linear forwards; }
 @keyframes shrink { from { width: 100%; } to { width: 0; } }
 @media (max-width: 680px) { .lfp .resume { left: 8px; right: 8px; bottom: 70px; font-size: 13px; } }
 
@@ -148,3 +146,8 @@
   #playerRoot .ambient { left: -3%; width: 106%; top: -6%; height: 112%; filter: blur(34px) saturate(1.45); }
 }
 @media (prefers-reduced-motion: reduce) { #playerRoot .ambient { transition: none; } }
+
+/* the ambient glow may spread around the player but never makes the page scroll sideways */
+main { overflow-x: clip; }
+/* quality switch: the new stream loads hidden behind the one playing, then takes its place */
+.lfp video.incoming { opacity: 0; pointer-events: none; }

@@ -241,7 +241,7 @@ function renderYouTubeEmbed(id) {
       list.querySelectorAll(".tr-line").forEach((b) => { b.hidden = q && !b.textContent.toLowerCase().includes(q); });
     };
     body().querySelector("#trCopy").onclick = async () => {
-      try { await navigator.clipboard.writeText(st.files.txt); toast("Transcript copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+      copyText(st.files.txt, "Transcript copied")
     };
     body().querySelectorAll("[data-save]").forEach((a) => a.onclick = (e) => {
       e.preventDefault();
@@ -276,7 +276,7 @@ function renderYouTubeEmbed(id) {
         const r = await api.ytSummary(id, outLang, await duration());
         out.innerHTML = miniMarkdown(r.summary) + `<button class="btn sm" id="sumCopy">${ICON.copy} Copy summary</button>`;
         out.querySelector("#sumCopy").onclick = async () => {
-          try { await navigator.clipboard.writeText(r.summary); toast("Summary copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+          copyText(r.summary, "Summary copied")
         };
       } catch (err) {
         out.innerHTML = `<div class="err-card">${ICON.alert}<div><b>${esc(err.message)}</b><span>${esc(err.hint || "")}</span></div></div>`;
@@ -436,7 +436,7 @@ async function renderWatch(vid) {
     q = (exact || below || {}).key || q;
   }
   const resume = player.resumePoint();
-  if (q) player.load(q, resume, true);
+  if (q) player.load(q, resume, !(resume > 0));  // with a saved point, wait for Resume / Start over
   else player.showError("No playable stream found.", "Try downloading instead.");
   if (resume > 0) player.offerResume(resume);
   player.focus();
@@ -445,7 +445,7 @@ async function renderWatch(vid) {
   renderTools(m);
   view.querySelector("#dlJump").onclick = () => view.querySelector("#dlPanel").scrollIntoView({ behavior: "smooth", block: "center" });
   view.querySelector("#copyLink").onclick = async () => {
-    try { await navigator.clipboard.writeText(m.webpage_url); toast("Link copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+    copyText(m.webpage_url, "Link copied")
   };
   view.querySelectorAll(".chapter").forEach((b) => b.onclick = () => { player.seek(+b.dataset.t); player.play(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   const desc = view.querySelector("#desc"), tog = view.querySelector("#descToggle");
@@ -506,8 +506,9 @@ function renderDownloadPanel(m) {
     if (!b) return;
     b.disabled = true;
     try {
-      await api.startDownload({ vid: m.id, kind: b.dataset.kind, quality: b.dataset.q, container: dlContainer });
-      toast("Added to downloads", "ok");
+      const job = await api.startDownload({ vid: m.id, kind: b.dataset.kind, quality: b.dataset.q, container: dlContainer });
+      if (job && job.id) rememberJob(job.id);  // saved to the device automatically when ready
+      toast(IOS ? "Added to downloads" : "Downloading… it will save to your device when ready", "ok");
       openDrawer();
       pollDownloads(true);
     } catch (err) {
@@ -582,7 +583,7 @@ function renderTools(m) {
     };
     body().querySelector("#trCopy").onclick = async () => {
       const text = st.cues.map((c) => `[${fmtTime(c[0])}] ${c[2].replace(/\n/g, " ")}`).join("\n");
-      try { await navigator.clipboard.writeText(text); toast("Transcript copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+      copyText(text, "Transcript copied")
     };
     let last = -1;
     st.timer = setInterval(() => {
@@ -677,7 +678,7 @@ function renderTools(m) {
         const r = await api.summary({ vid: m.id, lang: st.track.lang, auto: st.track.auto ? 1 : 0, out: outLang });
         out.innerHTML = miniMarkdown(r.summary) + `<button class="btn sm" id="sumCopy">${ICON.copy} Copy summary</button>`;
         out.querySelector("#sumCopy").onclick = async () => {
-          try { await navigator.clipboard.writeText(r.summary); toast("Summary copied", "ok"); } catch { toast("Couldn't copy", "err"); }
+          copyText(r.summary, "Summary copied")
         };
       } catch (err) {
         out.innerHTML = `<div class="err-card">${ICON.alert}<div><b>${esc(err.message)}</b><span>${esc(err.hint || "")}</span></div></div>`;
@@ -744,6 +745,19 @@ function renderPlaylist() {
   });
 }
 
+// Copy with the Clipboard API, or the older select-and-copy way where that is refused (http, older phones).
+async function copyText(text, done) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove();
+  }
+  toast(ok ? done : "Couldn't copy. Select the text and copy it yourself.", ok ? "ok" : "err");
+}
+
 // ---------------------------------------------------------------- downloads drawer
 const drawer = document.getElementById("drawer");
 const scrim = document.getElementById("scrim");
@@ -758,6 +772,26 @@ document.getElementById("openDownloads").onclick = openDrawer;
 document.getElementById("closeDrawer").onclick = closeDrawer;
 scrim.onclick = closeDrawer;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("on")) closeDrawer(); });
+
+// Downloads this browser asked for are saved to the device automatically when ready (Android: Downloads,
+// which the Gallery shows). iPhone/iPad Safari saves to Files, so there "Save to Photos" uses the share sheet.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const myJobs = new Set(JSON.parse(sessionStorage.getItem("lf.myJobs") || "[]"));
+function rememberJob(id) { myJobs.add(id); sessionStorage.setItem("lf.myJobs", JSON.stringify([...myJobs])); }
+function saveToDevice(j) {
+  const a = document.createElement("a");
+  a.href = j.file_url; a.download = ""; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+const photoFiles = new Map();  // job id -> File, prepared for the iOS share sheet
+async function prepareForPhotos(j, btn) {
+  btn.disabled = true; btn.textContent = "Preparing…";
+  try {
+    const blob = await (await fetch(j.file_url)).blob();
+    photoFiles.set(j.id, new File([blob], `${(j.title || "video").slice(0, 80)}.${j.ext || (blob.type.includes("audio") ? "m4a" : "mp4")}`, { type: blob.type || "video/mp4" }));
+    btn.disabled = false; btn.textContent = "Save to Photos"; btn.dataset.ready = "1";
+  } catch { btn.disabled = false; btn.textContent = "Try again"; }
+}
 
 const STATE_LABEL = { queued: "Queued", downloading: "Downloading", processing: "Processing", done: "Ready", error: "Failed", cancelled: "Cancelled" };
 const seenDone = new Set(JSON.parse(sessionStorage.getItem("lf.seenDone") || "[]"));
@@ -774,6 +808,7 @@ async function pollDownloads(force) {
       seenDone.add(j.id);
       sessionStorage.setItem("lf.seenDone", JSON.stringify([...seenDone]));
       if (polledOnce) toast(`✓ Ready: ${j.title.slice(0, 60)}`, "ok"); // don't re-announce old files on page load
+      if (myJobs.has(j.id) && !IOS) { myJobs.delete(j.id); sessionStorage.setItem("lf.myJobs", JSON.stringify([...myJobs])); saveToDevice(j); }
     }
   }
   polledOnce = true;
@@ -782,6 +817,7 @@ async function pollDownloads(force) {
 }
 
 function renderJobs(jobs) {
+  lastJobs = jobs;
   if (!jobs.length) { dlList.innerHTML = '<div class="empty">No downloads yet. Pick a quality on any video\'s Download panel.</div>'; return; }
   dlList.innerHTML = jobs.map((j) => {
     const pct = j.status === "done" ? 100 : j.progress || 0;
@@ -790,7 +826,11 @@ function renderJobs(jobs) {
       info = `${pct.toFixed(1)}%${j.total ? ` · ${fmtBytes(j.downloaded)} / ${fmtBytes(j.total)}` : ""}${j.speed ? ` · ${fmtBytes(j.speed)}/s` : ""}${j.eta != null ? ` · ${fmtTime(j.eta)} left` : ""}`;
     } else if (j.status === "done") info = fmtBytes(j.size);
     const acts = [];
-    if (j.status === "done") acts.push(`<a class="btn save" href="${j.file_url}" download>${ICON.dl} Save file</a>`);
+    if (j.status === "done") {
+      acts.push(`<a class="btn save" href="${j.file_url}" download>${ICON.dl} Save file</a>`);
+      if (IOS && navigator.canShare && j.kind !== "subs" && (j.size || 0) < 700 * 1024 * 1024)
+        acts.push(`<button class="btn photos" data-photos="${j.id}">Save to Photos</button>`);
+    }
     if (["queued", "downloading", "processing"].includes(j.status)) acts.push(`<button class="btn" data-cancel="${j.id}">Cancel</button>`);
     else acts.push(`<button class="btn" data-del="${j.id}">${j.status === "done" ? "Delete" : "Remove"}</button>`);
     return `<div class="job ${j.status}">
@@ -803,7 +843,16 @@ function renderJobs(jobs) {
   }).join("");
 }
 
+let lastJobs = [];
 dlList.onclick = async (e) => {
+  const ph = e.target.closest("[data-photos]");
+  if (ph) {
+    const j = lastJobs.find((x) => x.id === ph.dataset.photos);
+    const f = photoFiles.get(ph.dataset.photos);
+    if (f && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: j?.title || "Video" }).catch(() => {}); return; }
+    if (j) prepareForPhotos(j, ph);
+    return;
+  }
   const c = e.target.closest("[data-cancel]"), d = e.target.closest("[data-del]");
   try {
     if (c) await api.cancelDownload(c.dataset.cancel);

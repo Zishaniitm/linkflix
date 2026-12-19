@@ -411,7 +411,11 @@ def delete_download(jid: str, request: Request):
 @app.get("/api/downloads/{jid}/file")
 def download_file(jid: str):
     p = manager.file_path(jid)
-    return FileResponse(p, filename=p.name, media_type="application/octet-stream")
+    # the real type (video/mp4, audio/mpeg…) lets phones file it as a video/song (gallery, music app)
+    kind = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mkv": "video/x-matroska", ".webm": "video/webm", ".mov": "video/quicktime",
+            ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".opus": "audio/ogg", ".ogg": "audio/ogg", ".wav": "audio/wav",
+            ".flac": "audio/flac", ".srt": "application/x-subrip", ".vtt": "text/vtt", ".txt": "text/plain"}
+    return FileResponse(p, filename=p.name, media_type=kind.get(p.suffix.lower(), "application/octet-stream"))
 
 
 # ------------------------------------------------------------------ accounts & settings

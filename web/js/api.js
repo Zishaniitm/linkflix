@@ -69,9 +69,13 @@ async function request(method, url, body, { signal, retried } = {}) {
       const sent = url + (body ? JSON.stringify(body) : "");
       const vid = [...sources.keys()].find((v) => sent.includes(v));
       if (vid) {
-        try { await reopen(vid); } catch { /* fall through to the original error */ }
+        await reopen(vid);  // if the link can't be opened again, show that reason instead
         return request(method, url, body, { signal, retried: true });
       }
+    }
+    if (err.code === "busy" && !retried) {  // the home server was busy for a moment
+      await new Promise((r) => setTimeout(r, 1500));
+      return request(method, url, body, { signal, retried: true });
     }
     throw new ApiError(err.message || `Request failed (${res.status})`, err.code || "http", err.hint || "", res.status);
   }

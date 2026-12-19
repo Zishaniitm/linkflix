@@ -18,27 +18,38 @@ import httpx
 log = logging.getLogger("linkflix.relay")
 
 RELAY_TTL = 20 * 60  # the home server re-registers every 2 min; 20 min of silence = offline
-_relay: dict = {"url": None, "seen": 0.0}
+DOWN_FOR = 20        # after a confirmed outage, try the home server again this many seconds later
+_relay: dict = {"url": None, "seen": 0.0, "down_until": 0.0}
 
 # answered here, never passed on: liveness checks for Render, and the relay registration itself
 LOCAL_PATHS = {"/api/ping", "/api/relay"}
 HOP_BY_HOP = {"host", "connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade",
               "proxy-authorization", "proxy-connection", "content-length"}
 DROP_RESPONSE = HOP_BY_HOP - {"content-length"} | {"server", "date", "alt-svc", "nel", "report-to", "cf-ray"}
+TUNNEL_ERRORS = (502, 503, 504, 520, 521, 522, 523, 524, 530)  # Cloudflare's own error pages
 
 
 def register(url: str) -> None:
-    _relay.update(url=url, seen=time.time())
+    _relay.update(url=url, seen=time.time(), down_until=0.0)
 
 
 def current() -> str | None:
-    if _relay["url"] and time.time() - _relay["seen"] < RELAY_TTL:
+    now = time.time()
+    if _relay["url"] and now - _relay["seen"] < RELAY_TTL and now >= _relay["down_until"]:
         return _relay["url"]
     return None
 
 
 def mark_offline() -> None:
-    _relay["seen"] = 0.0
+    _relay["down_until"] = time.time() + DOWN_FOR
+
+
+async def _alive(target: str) -> bool:
+    try:
+        r = await _http().get(target + "/api/ping", timeout=6)
+        return r.status_code == 200
+    except httpx.HTTPError:
+        return False
 
 
 _client: httpx.AsyncClient | None = None
@@ -47,7 +58,7 @@ _client: httpx.AsyncClient | None = None
 def _http() -> httpx.AsyncClient:
     global _client
     if _client is None:
-        _client = httpx.AsyncClient(timeout=httpx.Timeout(connect=10, read=600, write=120, pool=30),
+        _client = httpx.AsyncClient(timeout=httpx.Timeout(connect=8, read=600, write=120, pool=60),
                                     follow_redirects=False, limits=httpx.Limits(max_connections=200))
     return _client
 
@@ -81,18 +92,31 @@ class HomeRelay:
             headers.append(("x-forwarded-for", client[0]))  # so the home server rate-limits each visitor
         url = target + path + (("?" + scope["query_string"].decode("latin-1")) if scope.get("query_string") else "")
 
-        try:
-            req = _http().build_request(scope["method"], url, headers=headers, content=body)
-            resp = await _http().send(req, stream=True)
-        except httpx.HTTPError as exc:
-            log.warning("home server unreachable (%s); handling requests here", type(exc).__name__)
-            mark_offline()
-            await self.app(scope, _replay(body, receive), send)
-            return
-        # Cloudflare answers 502/530 with its own HTML page when the tunnel is down
-        if resp.status_code in (502, 503, 504, 530) and "json" not in resp.headers.get("content-type", ""):
-            await resp.aclose()
-            log.warning("home server tunnel down (HTTP %s); handling requests here", resp.status_code)
+        # A busy home server (e.g. merging 1080p) or a tunnel hiccup can fail one request: retry before giving up.
+        # Only a home server that also fails a ping counts as offline; otherwise this site would answer for
+        # videos it has never seen ("session expired").
+        resp, why = None, ""
+        for attempt in range(3):
+            try:
+                req = _http().build_request(scope["method"], url, headers=headers, content=body)
+                resp = await _http().send(req, stream=True)
+            except httpx.HTTPError as exc:
+                resp, why = None, type(exc).__name__
+            else:
+                if resp.status_code in TUNNEL_ERRORS and "json" not in resp.headers.get("content-type", ""):
+                    await resp.aclose()
+                    resp, why = None, f"HTTP {resp.status_code}"
+                else:
+                    break
+            if attempt < 2:
+                await asyncio.sleep(0.6 * (attempt + 1))
+        if resp is None:
+            if await _alive(target):
+                log.warning("home server busy (%s) for %s", why, path)
+                await _json(send, 503, {"error": {"code": "busy", "message": "The server is busy right now.",
+                                                  "hint": "Please try again in a moment."}})
+                return
+            log.warning("home server unreachable (%s); handling requests here for %ss", why, DOWN_FOR)
             mark_offline()
             await self.app(scope, _replay(body, receive), send)
             return
@@ -122,6 +146,15 @@ class HomeRelay:
         finally:
             watcher.cancel()
             await resp.aclose()
+
+
+async def _json(send, status: int, data: dict) -> None:
+    import json
+
+    raw = json.dumps(data).encode()
+    await send({"type": "http.response.start", "status": status,
+                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(raw)).encode())]})
+    await send({"type": "http.response.body", "body": raw})
 
 
 def _replay(body: bytes, receive):

@@ -150,6 +150,32 @@ export class Player {
     this._listeners.push([target, ev, fn, opts]);
   }
 
+  // listeners on the <video> itself are kept apart so a quality switch can move them to a new element
+  onV(v, ev, fn) {
+    v.addEventListener(ev, fn);
+    (this._vlisteners || (this._vlisteners = [])).push([v, ev, fn]);
+  }
+  bindVideo(v) {
+    this.onV(v, "playing", () => { this.el.classList.remove("loading"); this.retries = 0; this.syncPlayState(); });
+    this.onV(v, "play", () => this.syncPlayState());
+    this.onV(v, "pause", () => { this.syncPlayState(); this.saveProgress(true); });
+    this.onV(v, "waiting", () => this.el.classList.add("loading"));
+    this.onV(v, "canplay", () => this.el.classList.remove("loading"));
+    this.onV(v, "seeking", () => this.el.classList.add("loading"));
+    this.onV(v, "seeked", () => this.el.classList.remove("loading"));
+    this.onV(v, "timeupdate", () => this.tick());
+    this.onV(v, "progress", () => this.paintBuffer());
+    this.onV(v, "loadedmetadata", () => this.onMeta());
+    this.onV(v, "ended", () => this.onEnded());
+    this.onV(v, "error", () => this.onVideoError());
+    this.onV(v, "loadeddata", () => this.ambient(performance.now(), true));
+    this.onV(v, "seeked", () => this.ambient(performance.now(), true));
+    this.onV(v, "ratechange", () => { this.rate = v.playbackRate; });
+  }
+  unbindVideo(v) {
+    this._vlisteners = (this._vlisteners || []).filter(([t, ev, fn]) => (t === v ? (t.removeEventListener(ev, fn), false) : true));
+  }
+
   bind() {
     const v = this.v, ui = this.ui;
     this.on(ui.big, "click", () => this.toggle());
@@ -189,7 +215,7 @@ export class Player {
     // auto-hide UI
     this.on(this.el, "pointermove", () => this.poke());
     this.on(this.el, "pointerdown", () => { if (this.boostCtx && this.boostCtx.state === "suspended") this.boostCtx.resume().catch(() => {}); });
-    this.on(this.el, "pointerleave", () => { if (!v.paused && !this.m.audio_only) this.el.classList.add("hide-ui"); });
+    this.on(this.el, "pointerleave", () => { if (!this.v.paused && !this.m.audio_only) this.el.classList.add("hide-ui"); });
     this.on(this.el, "keydown", (e) => this.key(e));
     this.on(document, "fullscreenchange", () => {
       const fs = document.fullscreenElement === this.el;
@@ -226,22 +252,7 @@ export class Player {
       this.seek(seekFrom(e) * this.duration);
     });
 
-    // media events
-    this.on(v, "playing", () => { this.el.classList.remove("loading"); this.retries = 0; this.syncPlayState(); });
-    this.on(v, "play", () => this.syncPlayState());
-    this.on(v, "pause", () => { this.syncPlayState(); this.saveProgress(true); });
-    this.on(v, "waiting", () => this.el.classList.add("loading"));
-    this.on(v, "canplay", () => this.el.classList.remove("loading"));
-    this.on(v, "seeking", () => this.el.classList.add("loading"));
-    this.on(v, "seeked", () => this.el.classList.remove("loading"));
-    this.on(v, "timeupdate", () => this.tick());
-    this.on(v, "progress", () => this.paintBuffer());
-    this.on(v, "loadedmetadata", () => this.onMeta());
-    this.on(v, "ended", () => this.onEnded());
-    this.on(v, "error", () => this.onVideoError());
-    this.on(v, "loadeddata", () => this.ambient(performance.now(), true));
-    this.on(v, "seeked", () => this.ambient(performance.now(), true));
-    this.on(v, "ratechange", () => { this.rate = v.playbackRate; });
+    this.bindVideo(v);
     // save position when the tab/browser is closed, hidden or navigated away
     this.on(window, "pagehide", () => this.saveProgress(true));
     this.on(document, "visibilitychange", () => { if (document.hidden) this.saveProgress(true); });
@@ -260,6 +271,7 @@ export class Player {
 
   // ------------------------------------------------------------------ loading
   async load(q, at = 0, autoplay = true) {
+    this.switchToken = (this.switchToken || 0) + 1;  // cancel a seamless switch in progress
     const token = ++this.token;
     this.clearError();
     this.el.classList.add("loading");
@@ -329,6 +341,7 @@ export class Player {
 
   seek(t) {
     if (!this.plan) return;
+    this.switchToken = (this.switchToken || 0) + 1;
     if (!this.canSeek) { this.osd("Seeking isn't available for this stream"); return; }
     t = Math.max(0, Math.min(t, Math.max(0, this.duration - 0.5)));
     if (this.plan.mode === "direct") { this.v.currentTime = t; this.paintProgress(t); return; }
@@ -624,9 +637,100 @@ export class Player {
     if (q === this.q) return;
     const t = this.time, wasPaused = this.v.paused;
     const qo = this.m.qualities.find((x) => x.key === q);
-    this.osd("Quality: " + (qo ? qo.label : q));
     store.set("quality", q);
+    // Playing: keep the current quality on screen while the new one loads, then swap (like YouTube).
+    if (!wasPaused && this.plan && this.v.readyState >= 3 && !this.boostCtx && !this.m.is_live) {
+      this.osd("Switching to " + (qo ? qo.label : q) + "…");
+      this.switchSeamless(q).catch((e) => { console.warn("quality switch fell back:", e && e.message); if (this.q !== q) this.load(q, this.time, true); });
+      return;
+    }
+    this.osd("Quality: " + (qo ? qo.label : q));
     this.load(q, t, !wasPaused);
+  }
+
+  async switchSeamless(q) {
+    const myToken = this.switchToken = (this.switchToken || 0) + 1;
+    const plan = await api.play(this.m.id, q);
+    if (myToken !== this.switchToken) return;
+    const nv = document.createElement("video");
+    nv.playsInline = true; nv.preload = "auto"; nv.muted = true; nv.className = "incoming";
+    this.v.after(nv);
+    const sid = Math.random().toString(36).slice(2, 12);
+    let offset = 0, timedOut = false;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (ev) => new Promise((res, rej) => {
+      const ok = () => { clean(); res(); }, bad = () => { clean(); rej(new Error("load")); };
+      const clean = () => { nv.removeEventListener(ev, ok); nv.removeEventListener("error", bad); };
+      nv.addEventListener(ev, ok); nv.addEventListener("error", bad);
+    });
+    const check = () => {
+      if (timedOut) throw new Error("timeout");
+      if (myToken !== this.switchToken) throw new Error("cancelled");
+    };
+    const timer = setTimeout(() => { timedOut = true; }, 30000);
+    try {
+      if (plan.mode === "direct") {
+        nv.src = plan.src;
+        await until("loadedmetadata"); check();
+        nv.currentTime = Math.max(0, this.time + 0.35);
+        await until("seeked");
+      } else {
+        // The new stream needs a few seconds to start (longer for HD), so it begins where the video
+        // will be by then. Start-up time is measured each time, so the aim improves.
+        for (let attempt = 0; ; attempt++) {
+          // start-up time + the gap back to the keyframe the stream really starts at + a margin
+          const lead = Math.min(25, (this.pipeStartup || 4) * 1.3 + (this.kfGap ?? 3) + 1.5 + attempt * 4);
+          const want = plan.seekable ? this.time + lead : 0;
+          const t0 = performance.now();
+          nv.src = `${plan.src}&start=${want.toFixed(3)}&sid=${sid}`;
+          await until("loadedmetadata"); check();
+          this.pipeStartup = (performance.now() - t0) / 1000;
+          try { offset = (await api.pipeOffset(sid, want.toFixed(3))).offset; } catch { offset = want; }
+          this.kfGap = Math.max(0, want - offset);
+          // A server stream can't seek inside itself, so start it at the very moment the
+          // picture on screen reaches its first frame; from then on both run in step.
+          let ready = false;
+          for (;;) {
+            check();
+            const target = this.time - offset, b = nv.buffered;
+            const end = b.length ? b.end(b.length - 1) : 0;
+            if (target > 0.12) break;                          // too late: aim again further ahead
+            if (target >= -0.02 && end >= 1) {                 // now
+              nv.playbackRate = this.rate;
+              await nv.play();
+              ready = true; break;
+            }
+            await new Promise((r) => (target < -0.4 ? setTimeout(r, 100) : requestAnimationFrame(r)));
+          }
+          if (ready) break;
+          if (attempt >= 1 || !plan.seekable) throw new Error("missed");
+        }
+      }
+      check();
+      if (this.v.paused) throw new Error("cancelled");
+      nv.playbackRate = this.rate;
+      nv.volume = Math.min(1, this.volume);
+      if (nv.paused) await nv.play();
+      // swap: one frame, no black screen
+      const old = this.v;
+      this.unbindVideo(old);
+      this.bindVideo(nv);
+      nv.muted = this.muted;
+      nv.className = old.className;
+      this.v = nv;
+      this.plan = plan; this.offset = offset; this.q = q;
+      if (plan.mode !== "direct") this.sid = sid;
+      this.el.classList.toggle("noseek", !plan.seekable);
+      const qo = this.m.qualities.find((x) => x.key === q);
+      this.ui.qpill.textContent = qo ? (qo.badge || qo.label) : "";
+      this.ui.qpill.hidden = !qo || q === "audio";
+      old.pause(); old.removeAttribute("src"); old.load(); old.remove();
+      this.osd("Quality: " + (qo ? qo.label : q));
+      this.onQualityChange && this.onQualityChange(q);
+    } catch (e) {
+      if (nv.isConnected) { nv.removeAttribute("src"); nv.load(); nv.remove(); }
+      if (String(e && e.message) !== "cancelled") throw e;
+    } finally { clearTimeout(timer); }
   }
 
   // ------------------------------------------------------------------ keyboard
@@ -716,16 +820,18 @@ export class Player {
     if (!d || this.m.is_live) return;
     store.set("pos." + this.m.id, t > 10 && t < d - 15 ? Math.floor(t) : 0);
   }
+  // Ask once: Resume from the saved point, or Start over. No countdown; the choice is the viewer's.
   offerResume(t) {
     const card = document.createElement("div");
     card.className = "resume";
-    card.innerHTML = `<span>Resumed from <b>${fmtTime(t)}</b></span>
-      <button class="so">↺ Start over</button><button class="p ok">Continue</button><span class="bar-t"><i></i></span>`;
+    card.innerHTML = `<span>Continue from <b>${fmtTime(t)}</b>?</span>
+      <button class="so">↺ Start over</button><button class="p ok">▶ Resume</button>`;
     this.el.appendChild(card);
-    const close = () => { clearTimeout(timer); card.remove(); };
-    const timer = setTimeout(close, 8000);
+    const close = () => { card.remove(); this.v.removeEventListener("play", onPlay); };
+    const onPlay = () => close();  // pressing play (or Space) means resume
+    this.v.addEventListener("play", onPlay);
     card.querySelector(".so").onclick = (e) => { e.stopPropagation(); close(); this.seek(0); this.play(); this.osd("Starting over"); };
-    card.querySelector(".ok").onclick = (e) => { e.stopPropagation(); close(); };
+    card.querySelector(".ok").onclick = (e) => { e.stopPropagation(); close(); this.play(); };
   }
 
   resumePoint() { return this.m.is_live ? 0 : store.get("pos." + this.m.id, 0); }

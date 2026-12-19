@@ -149,6 +149,24 @@ def test_relay_falls_back_when_home_server_is_down():
     try:
         r = client.get("/api/health")
         assert r.status_code == 200 and "x-served-by" not in r.headers
-        assert relay.current() is None             # marked offline until it checks in again
+        assert relay.current() is None             # marked offline for a short while
     finally:
-        relay.mark_offline()
+        relay._relay.update(url=None, down_until=0.0)
+
+
+def test_relay_busy_home_server_is_not_dropped(monkeypatch):
+    """One failed request to a home server that still answers pings must not send visitors to this
+    server, which has never seen their videos ("session expired")."""
+    from server import relay
+
+    async def alive(_target):
+        return True
+
+    monkeypatch.setattr(relay, "_alive", alive)
+    relay.register("http://127.0.0.1:9")
+    try:
+        r = client.get("/api/health")
+        assert r.status_code == 503 and r.json()["error"]["code"] == "busy"
+        assert relay.current() == "http://127.0.0.1:9"  # still the home server
+    finally:
+        relay._relay.update(url=None, down_until=0.0)
