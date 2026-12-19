@@ -8,6 +8,7 @@ import { api, fmtTime, esc } from "./api.js";
 const P = {
   play: '<path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor"/>',
   pause: '<rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/>',
+  restart: '<path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   back10: '<path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" font-family="sans-serif">10</text>',
   fwd10: '<path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="16.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" font-family="sans-serif">10</text>',
   vol: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -107,6 +108,7 @@ export class Player {
       <div class="err"><div><b class="err-t">Playback problem</b><p class="err-m"></p><div class="acts"></div></div></div>
       <div class="menu" role="menu"></div>
       <div class="lfp-bottom">
+        <div class="times"><span class="cur">0:00</span><span class="dur">--:--</span></div>
         <div class="seek">
           <div class="track"><div class="buf"></div><div class="hov"></div><div class="prog"></div><div class="knob"></div></div>
           <div class="tip"></div>
@@ -117,7 +119,6 @@ export class Player {
           <button class="b b-fwd opt" title="Forward 10s (l)">${svg("fwd10")}</button>
           <div class="vol"><button class="b b-mute" title="Mute (m)">${svg("vol")}</button>
             <input type="range" min="0" max="2" step="0.02" aria-label="Volume"></div>
-          <span class="time"><span class="cur">0:00</span> <i>/</i> <span class="dur">--:--</span></span>
           <span class="spacer"></span>
           <button class="b b-cc" title="Subtitles (c)">${svg("cc")}</button>
           <button class="b b-set" title="Settings">${svg("gear")}</button>
@@ -837,8 +838,8 @@ export class Player {
   offerResume(t) {
     const card = document.createElement("div");
     card.className = "resume";
-    card.innerHTML = `<span>Continue from <b>${fmtTime(t)}</b>?</span>
-      <button class="so">↺ Start over</button><button class="p ok">▶ Resume</button>`;
+    card.innerHTML = `<span>Continue from <b>${fmtTime(t)}</b></span>
+      <button class="so" title="Start over" aria-label="Start over">${svg("restart")}</button><button class="p ok">Resume</button>`;
     this.el.appendChild(card);
     const close = () => { card.remove(); this.v.removeEventListener("play", onPlay); };
     const onPlay = () => close();  // pressing play (or Space) means resume
