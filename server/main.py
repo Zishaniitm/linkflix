@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
-from . import accounts, ai, config, seo, stats, streaming, subs, ytgemini
+from . import accounts, ai, config, relay, seo, stats, streaming, subs, ytgemini
 from .downloads import manager
 from .errors import AppError
 from .extractor import Media, store
@@ -121,6 +121,9 @@ async def no_stale_frontend(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
+
+
+app.add_middleware(relay.HomeRelay)  # outermost: hands /api work to the home server while it's online
 
 
 @app.exception_handler(AppError)
@@ -459,15 +462,9 @@ async def test_network(request: Request):
     return {"ok": True, "ip": ip, "proxy": accounts.get_proxy()}
 
 
-# ------------------------------------------------------------------ home-server relay
-# A home server (e.g. an Android tablet on Wi-Fi, see TABLET.md) reaches the internet through a free
-# Cloudflare quick tunnel whose address changes on every restart. It reports that address here every
-# few minutes; visitors who paste a link on this site are then sent to it, because sites like YouTube
-# serve home connections that they refuse to cloud servers. If the home server goes quiet, this site
-# simply handles links itself again.
+# ------------------------------------------------------------------ home-server relay (server/relay.py)
 _RELAY_RE = re.compile(r"^https://[a-z0-9-]+\.trycloudflare\.com$")
-_relay: dict = {"url": None, "seen": 0.0}
-RELAY_TTL = 20 * 60  # the home server re-registers every 5 min; 20 min of silence = offline
+_relay, RELAY_TTL = relay._relay, relay.RELAY_TTL
 
 
 class RelayBody(BaseModel):
@@ -476,19 +473,19 @@ class RelayBody(BaseModel):
 
 @app.post("/api/relay")
 def relay_register(body: RelayBody, request: Request):
+    """The home server reports its tunnel address here (owner only, every 5 minutes)."""
     require_admin(request)
     url = body.url.strip().rstrip("/")
     extra = os.environ.get("LINKFLIX_RELAY_ALLOW", "").strip().rstrip("/")
     if not (_RELAY_RE.match(url) or (extra and url == extra)):
         raise AppError("bad_relay", "Only a Cloudflare tunnel address can be registered.", status=400)
-    _relay.update(url=url, seen=time.time())
+    relay.register(url)
     return {"ok": True, "url": url}
 
 
 @app.get("/api/relay")
 def relay_get():
-    fresh = _relay["url"] and time.time() - _relay["seen"] < RELAY_TTL
-    return {"url": _relay["url"] if fresh else None}
+    return {"online": relay.current() is not None}
 
 
 @app.get("/api/admin/stats")

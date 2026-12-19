@@ -63,7 +63,6 @@ export const api = {
   },
   transcript: (vid, lang, auto) => request("GET", `/api/transcript/${vid}?lang=${encodeURIComponent(lang)}&auto=${auto ? 1 : 0}`),
   summary: (body) => request("POST", "/api/ai/summary", body),
-  relay: () => request("GET", "/api/relay"),
   ytTranscript: (id, duration) => request("POST", `/api/yt/${id}/transcript`, { duration }),
   ytSummary: (id, out, duration) => request("POST", `/api/yt/${id}/summary`, { out, duration }),
   transcribe: (vid) => request("POST", `/api/ai/transcribe/${vid}`),

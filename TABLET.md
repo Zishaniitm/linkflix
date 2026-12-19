@@ -3,8 +3,8 @@
 **इससे क्या मिलेगा:** घर के WiFi पर चलने वाला यह टैबलेट YouTube समेत सारी sites से वीडियो download, MP3, transcript और summary, सब कुछ कर पाएगा। YouTube घर के internet को नहीं रोकता, सिर्फ़ cloud servers को रोकता है। आपका PC बंद रहे तो भी कोई फ़र्क नहीं पड़ेगा।
 
 **यह कैसे जुड़ता है:**
-- टैबलेट हर 5 मिनट में अपना public address आपकी Render site को बता देता है।
-- कोई Render site पर link paste करे, तो उसे अपने-आप टैबलेट पर भेज दिया जाता है।
+- टैबलेट हर 2 मिनट में अपना public address आपकी Render site को बता देता है।
+- लोग हमेशा Render वाले address (या आपके domain) पर ही रहते हैं, चाहे Google search से आएँ या किसी shared link से। पीछे से Render सारा काम (video, download, MP3, transcript) टैबलेट से करवाता है और नतीजा वहीं दिखा देता है। Address कभी नहीं बदलता।
 - टैबलेट बंद हो, तो Render खुद काम संभाल लेता है (YouTube के लिए Gemini transcript और summary के साथ)।
 
 कुल समय: पहली बार लगभग **45 मिनट**। इसमें 20–30 मिनट अपने-आप install होने में जाते हैं।
@@ -97,13 +97,13 @@ LinkFlix is live at https://कुछ-शब्द.trycloudflare.com
 **जाँच:**
 1. Phone पर अपनी Render site `https://linkflix-lmxa.onrender.com` खोलें।
 2. कोई YouTube link paste करके Play दबाएँ।
-3. आप अपने-आप टैबलेट वाले address पर पहुँचेंगे, और वहाँ वीडियो, download, MP3, transcript और summary सब चलेंगे।
+3. Address Render वाला ही रहेगा, और वीडियो, download, MP3, transcript और summary सब चलेंगे, क्योंकि काम टैबलेट कर रहा है।
 
 अब Termux को ऐसे ही छोड़ दें। Home button दबा सकते हैं, स्क्रीन बंद कर सकते हैं, सब चलता रहेगा।
 
 ### टैबलेट restart हो तो?
 
-Termux:Boot की वजह से LinkFlix **अपने-आप** शुरू हो जाता है। एक बार टैबलेट restart करके देख लें: 2–3 मिनट बाद Render पर link paste करने से फिर टैबलेट पर पहुँचना चाहिए।
+Termux:Boot की वजह से LinkFlix **अपने-आप** शुरू हो जाता है। एक बार टैबलेट restart करके देख लें: 2–3 मिनट बाद Render पर YouTube link फिर से चलना चाहिए।
 
 ---
 
@@ -129,11 +129,12 @@ Termux:Boot की वजह से LinkFlix **अपने-आप** शुर�
 
 | दिक्कत | क्या करें |
 |---|---|
-| Render पर link डालने पर टैबलेट पर नहीं जाता | Termux में `cat logs/url.txt` से address देखें। `.env` में `LINKFLIX_ADMIN_TOKEN` Render वाला ही है, यह जाँचें। "couldn't tell Render" दिखे तो token ग़लत है। |
+| Render पर YouTube नहीं चलता | Termux में `cat logs/url.txt` से address देखें। `.env` में `LINKFLIX_ADMIN_TOKEN` Render वाला ही है, यह जाँचें। "couldn't tell Render" दिखे तो token ग़लत है। |
 | कुछ घंटों बाद बंद हो जाता है | भाग 1 के steps 6–8 दोबारा जाँचें, ख़ासकर "Disable child process restrictions" और "Never sleeping apps"। |
 | Setup में pydantic वाला error | `pkg upgrade -y`, फिर `bash tools/tablet/setup.sh` दोबारा चलाएँ। |
 | कुछ और | `tail -50 logs/server.log` का screenshot भेजें। |
 
 **ध्यान रखें:**
+- **Render का bandwidth:** Render free में हर महीने 100 GB data मिलता है, और सारी videos Render से होकर जाती हैं। Render dashboard में usage देखते रहें।
 - **Speed:** टैबलेट की speed और घर के internet की upload speed से तय होगा कि कितने लोग एक साथ download कर सकते हैं। दोस्तों और छोटे group के लिए काफ़ी है।
 - **बिजली या WiFi:** बिजली जाने पर टैबलेट battery पर चलता रहेगा, पर WiFi router बंद हुआ तो site Render पर लौट आएगी। Router वापस आने पर टैबलेट फिर से जुड़ जाएगा।

@@ -137,6 +137,18 @@ def test_relay_register_and_expiry(monkeypatch):
     hdr = {"X-Admin-Token": "secret"}
     assert client.post("/api/relay", json={"url": "https://evil.example.com"}, headers=hdr).status_code == 400
     assert client.post("/api/relay", json=good, headers=hdr).status_code == 200
-    assert client.get("/api/relay").json()["url"] == "https://abc-def-ghi.trycloudflare.com"
+    assert main.relay.current() == "https://abc-def-ghi.trycloudflare.com"
     main._relay["seen"] -= main.RELAY_TTL + 1                                    # tablet went quiet
-    assert client.get("/api/relay").json()["url"] is None
+    assert client.get("/api/relay").json()["online"] is False
+
+
+def test_relay_falls_back_when_home_server_is_down():
+    from server import relay
+
+    relay.register("http://127.0.0.1:9")          # nothing listens there
+    try:
+        r = client.get("/api/health")
+        assert r.status_code == 200 and "x-served-by" not in r.headers
+        assert relay.current() is None             # marked offline until it checks in again
+    finally:
+        relay.mark_offline()

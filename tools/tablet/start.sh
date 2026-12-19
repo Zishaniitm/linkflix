@@ -2,7 +2,7 @@
 # Starts LinkFlix on the tablet and keeps it running:
 #   * the web server (restarted if it ever stops)
 #   * a free Cloudflare quick tunnel that gives it a public https address
-#   * every 5 minutes, tells the Render site that address, so visitors are sent here
+#   * every 2 minutes, tells the Render site that address, so it passes visitors' work here
 # Run:  bash tools/tablet/start.sh        Stop:  bash tools/tablet/stop.sh
 cd "$(dirname "$0")/../.."
 ROOT="$(pwd)"
@@ -38,8 +38,8 @@ while true; do
       CODE=$(curl -s -m 60 -o /dev/null -w "%{http_code}" -X POST "$LINKFLIX_RELAY_TO/api/relay" \
         -H "Content-Type: application/json" -H "X-Admin-Token: $LINKFLIX_ADMIN_TOKEN" -d "{\"url\":\"$URL\"}")
       [ "$CODE" = "200" ] || echo "$(date '+%F %T') couldn't tell Render the address (HTTP $CODE); will retry"
-      [ "$CODE" = "200" ] && [ "$URL" != "$LAST" ] && echo "   Render now sends visitors here."
-      [ "$CODE" = "200" ] && NEXT=$((NOW + 300)) || NEXT=$((NOW + 30))
+      [ "$CODE" = "200" ] && [ "$URL" != "$LAST" ] && echo "   Render now passes all work to this tablet."
+      [ "$CODE" = "200" ] && NEXT=$((NOW + 120)) || NEXT=$((NOW + 30))
     else
       NEXT=$((NOW + 300))
     fi
