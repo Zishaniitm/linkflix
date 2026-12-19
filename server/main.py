@@ -582,6 +582,16 @@ def robots(request: Request):
     return PlainTextResponse(seo.robots(_base(request)))
 
 
+@app.api_route("/.well-known/assetlinks.json", methods=["GET", "HEAD"], include_in_schema=False)
+def assetlinks():
+    """Digital Asset Links for the LinkBox Android app (lets it open the site full screen)."""
+    return JSONResponse([{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {"namespace": "android_app", "package_name": config.ANDROID_PACKAGE,
+                   "sha256_cert_fingerprints": config.ANDROID_SHA256},
+    }])
+
+
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap(request: Request):
     return Response(seo.sitemap(_base(request)), media_type="application/xml")

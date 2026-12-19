@@ -47,6 +47,15 @@ PORT = int(os.environ.get("PORT") or os.environ.get("LINKFLIX_PORT", "8000"))
 
 # Site identity / SEO
 SITE_NAME = os.environ.get("LINKFLIX_SITE_NAME", "LinkBox")
+
+# Android app (Trusted Web Activity). assetlinks.json proves the app and the site belong together, so the
+# app opens full screen without a browser bar. List every signing key's SHA-256: the upload key below, and
+# after the first Play Store upload also Google's "App signing key" (Play Console > App integrity), comma separated.
+ANDROID_PACKAGE = os.environ.get("LINKFLIX_ANDROID_PACKAGE", "com.zishan.linkbox")
+ANDROID_SHA256 = [f.strip().upper() for f in os.environ.get(
+    "LINKFLIX_ANDROID_SHA256",
+    "D5:AA:A7:69:57:F4:A4:84:69:AD:08:16:E7:86:21:93:AA:D3:86:89:E8:FE:26:99:A2:43:FF:AB:F3:4C:D2:58",
+).split(",") if f.strip()]
 # e.g. https://linkflix.example.com. On Render the service's own URL is used automatically.
 SITE_URL = (os.environ.get("LINKFLIX_SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
 

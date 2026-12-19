@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LinkBox" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:statusBarColor">#08090A</item>
+        <item name="android:navigationBarColor">#08090A</item>
+    </style>
+</resources>
