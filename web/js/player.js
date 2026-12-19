@@ -89,6 +89,8 @@ export class Player {
     const m = this.m;
     const live = m.is_live ? '<span class="pill live">● LIVE</span>' : "";
     this.root.innerHTML = `
+    <canvas class="ambient" width="32" height="18" aria-hidden="true"
+      style="${m.thumbnail && !m.audio_only ? `background-image:url('${m.thumbnail}')` : ""}"></canvas>
     <div class="lfp loading ${m.audio_only ? "audio" : ""}" tabindex="0">
       <video playsinline preload="auto"></video>
       <div class="poster ${m.audio_only ? "blur" : ""}" style="${m.thumbnail ? `background-image:url('${m.thumbnail}')` : ""}"></div>
@@ -237,6 +239,8 @@ export class Player {
     this.on(v, "loadedmetadata", () => this.onMeta());
     this.on(v, "ended", () => this.onEnded());
     this.on(v, "error", () => this.onVideoError());
+    this.on(v, "loadeddata", () => this.ambient(performance.now(), true));
+    this.on(v, "seeked", () => this.ambient(performance.now(), true));
     this.on(v, "ratechange", () => { this.rate = v.playbackRate; });
     // save position when the tab/browser is closed, hidden or navigated away
     this.on(window, "pagehide", () => this.saveProgress(true));
@@ -462,8 +466,25 @@ export class Player {
   }
 
   // ------------------------------------------------------------------ painting
-  frame() {
-    if (!this.v.paused) { this.renderCaption(); if (!this.dragging) this.paintProgress(this.time); }
+  // Ambient mode: a tiny copy of the picture, blurred behind the player, following the video's colours.
+  ambient(now, full = false) {
+    const c = this.ambCanvas || (this.ambCanvas = this.root.querySelector("canvas.ambient"));
+    if (!c || this.m.audio_only || this.v.readyState < 2 || document.hidden) return;
+    if (!full && now - (this.ambT || 0) < 140) return;
+    this.ambT = now;
+    const ctx = this.ambCtx || (this.ambCtx = c.getContext("2d", { alpha: false }));
+    try {
+      ctx.globalAlpha = full ? 1 : 0.3;            // blend into the last frame: colours drift, never flicker
+      ctx.drawImage(this.v, 0, 0, c.width, c.height);
+      ctx.globalAlpha = 0.14;                      // keep it in LinkBox blue
+      ctx.fillStyle = "#2f80ff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      if (!c.classList.contains("live")) { c.classList.add("live"); c.style.backgroundImage = "none"; }
+    } catch { /* frame not drawable (e.g. protected stream): keep the thumbnail glow */ }
+  }
+
+  frame(now) {
+    if (!this.v.paused) { this.renderCaption(); if (!this.dragging) this.paintProgress(this.time); this.ambient(now); }
     this.raf = requestAnimationFrame(this.frame.bind(this));
   }
   tick() {

@@ -24,7 +24,27 @@ export const adminToken = {
   clear: () => { sessionStorage.removeItem("lf.admin"); localStorage.removeItem("lf.admin"); },
 };
 
-async function request(method, url, body, { signal } = {}) {
+// Each video's original link, so a lost server session (restart, update, or a switch between the home
+// server and the cloud) can be reopened quietly: the session id is derived from the video, so it comes back the same.
+const SOURCES_KEY = "lf.src";
+const sources = new Map((() => { try { return JSON.parse(localStorage.getItem(SOURCES_KEY) || "[]"); } catch { return []; } })());
+function rememberSource(vid, url) {
+  if (!vid || !url || sources.get(vid) === url) return;
+  sources.delete(vid);
+  sources.set(vid, url);
+  while (sources.size > 200) sources.delete(sources.keys().next().value);
+  try { localStorage.setItem(SOURCES_KEY, JSON.stringify([...sources])); } catch { /* storage full */ }
+}
+const reopening = new Map();
+function reopen(vid) {  // one re-extract per video, however many requests failed at once
+  if (!reopening.has(vid)) {
+    reopening.set(vid, request("POST", "/api/extract", { url: sources.get(vid) }, { retried: true })
+      .finally(() => setTimeout(() => reopening.delete(vid), 5000)));
+  }
+  return reopening.get(vid);
+}
+
+async function request(method, url, body, { signal, retried } = {}) {
   let res;
   const headers = { "X-Client-Id": CLIENT_ID };
   if (body) headers["Content-Type"] = "application/json";
@@ -45,8 +65,17 @@ async function request(method, url, body, { signal } = {}) {
   try { data = await res.json(); } catch { /* empty body */ }
   if (!res.ok) {
     const err = (data && data.error) || {};
+    if (err.code === "unknown_media" && !retried) {
+      const sent = url + (body ? JSON.stringify(body) : "");
+      const vid = [...sources.keys()].find((v) => sent.includes(v));
+      if (vid) {
+        try { await reopen(vid); } catch { /* fall through to the original error */ }
+        return request(method, url, body, { signal, retried: true });
+      }
+    }
     throw new ApiError(err.message || `Request failed (${res.status})`, err.code || "http", err.hint || "", res.status);
   }
+  if (data && data.id && data.source_url) rememberSource(data.id, data.source_url);
   return data;
 }
 

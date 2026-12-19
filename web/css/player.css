@@ -130,3 +130,21 @@
 .lfp .resume .bar-t i { display: block; height: 100%; background: var(--accent); animation: shrink 8s linear forwards; }
 @keyframes shrink { from { width: 100%; } to { width: 0; } }
 @media (max-width: 680px) { .lfp .resume { left: 8px; right: 8px; bottom: 70px; font-size: 13px; } }
+
+/* ambient mode: the video's own colours glow softly around the player (blended with LinkBox blue) */
+#playerRoot { position: relative; isolation: isolate; }
+#playerRoot::before {
+  content: ""; position: absolute; z-index: -2; inset: -10% -6%; pointer-events: none;
+  background: radial-gradient(55% 60% at 50% 50%, rgba(47, 128, 255, .22), rgba(47, 128, 255, .06) 55%, transparent 75%);
+}
+#playerRoot .ambient {
+  position: absolute; z-index: -1; left: -7%; top: -11%; width: 114%; height: 122%; pointer-events: none;
+  background: center / cover no-repeat; border-radius: 48px;
+  filter: blur(60px) saturate(1.7) brightness(1.05); opacity: .55; transition: opacity 1.2s ease;
+}
+#playerRoot .ambient.live { opacity: .85; }
+#playerRoot:has(.lfp:fullscreen) .ambient { display: none; }
+@media (max-width: 680px) {
+  #playerRoot .ambient { left: -3%; width: 106%; top: -6%; height: 112%; filter: blur(34px) saturate(1.45); }
+}
+@media (prefers-reduced-motion: reduce) { #playerRoot .ambient { transition: none; } }
