@@ -1,4 +1,4 @@
-# टैबलेट को LinkFlix का 24/7 सर्वर बनाएँ (Samsung Galaxy Tab A9)
+# टैबलेट को LinkBox का 24/7 सर्वर बनाएँ (Samsung Galaxy Tab A9)
 
 **इससे क्या मिलेगा:** घर के WiFi पर चलने वाला यह टैबलेट YouTube समेत सारी sites से वीडियो download, MP3, transcript और summary, सब कुछ कर पाएगा। YouTube घर के internet को नहीं रोकता, सिर्फ़ cloud servers को रोकता है। आपका PC बंद रहे तो भी कोई फ़र्क नहीं पड़ेगा।
 
@@ -48,7 +48,7 @@ Samsung बैकग्राउंड apps को सुला देता ह
 
 ---
 
-## भाग 3: LinkFlix install करें (30 मिनट, ज़्यादातर अपने-आप)
+## भाग 3: LinkBox install करें (30 मिनट, ज़्यादातर अपने-आप)
 
 **Termux** खोलें और नीचे की हर लाइन type करके Enter दबाएँ:
 
@@ -63,7 +63,7 @@ cd ~/linkflix && bash tools/tablet/setup.sh
 ```
 
 - बीच में कोई सवाल आए (`[Y/n]` या config file वाला), तो बस **Enter** दबाएँ।
-- "Installing LinkFlix's Python parts" वाला हिस्सा **10–20 मिनट** लेगा, क्योंकि टैबलेट एक हिस्सा खुद compile करता है। Termux बंद न करें।
+- "Installing LinkBox's Python parts" वाला हिस्सा **10–20 मिनट** लेगा, क्योंकि टैबलेट एक हिस्सा खुद compile करता है। Termux बंद न करें।
 - आख़िर में **"Done."** लिखा आएगा।
 
 ---
@@ -90,7 +90,7 @@ bash tools/tablet/start.sh
 
 1 मिनट में ऐसा दिखेगा:
 ```
-LinkFlix is live at https://कुछ-शब्द.trycloudflare.com
+LinkBox is live at https://कुछ-शब्द.trycloudflare.com
    Render now sends visitors here.
 ```
 
@@ -103,7 +103,7 @@ LinkFlix is live at https://कुछ-शब्द.trycloudflare.com
 
 ### टैबलेट restart हो तो?
 
-Termux:Boot की वजह से LinkFlix **अपने-आप** शुरू हो जाता है। एक बार टैबलेट restart करके देख लें: 2–3 मिनट बाद Render पर YouTube link फिर से चलना चाहिए।
+Termux:Boot की वजह से LinkBox **अपने-आप** शुरू हो जाता है। एक बार टैबलेट restart करके देख लें: 2–3 मिनट बाद Render पर YouTube link फिर से चलना चाहिए।
 
 ---
 
@@ -119,7 +119,7 @@ Termux:Boot की वजह से LinkFlix **अपने-आप** शुर�
 
 ## रोज़ के काम: कुछ नहीं
 
-- **Updates अपने-आप:** हर बार LinkFlix शुरू होने पर नया code (`git pull`) और नया yt-dlp अपने-आप आ जाता है। मैं GitHub पर जो भी सुधार push करूँगा, वे टैबलेट पर अगले restart में आ जाएँगे।
+- **Updates अपने-आप:** हर बार LinkBox शुरू होने पर नया code (`git pull`) और नया yt-dlp अपने-आप आ जाता है। मैं GitHub पर जो भी सुधार push करूँगा, वे टैबलेट पर अगले restart में आ जाएँगे।
 - **अभी update करना हो:** Termux में `bash tools/tablet/start.sh` फिर से चलाएँ।
 - **बंद करना:** `bash tools/tablet/stop.sh`
 

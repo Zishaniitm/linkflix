@@ -1,4 +1,4 @@
-"""LinkFlix API server. Run:  python -m server  (or run.bat)"""
+"""LinkBox API server. Run:  python -m server  (or run.bat)"""
 from __future__ import annotations
 
 import asyncio
@@ -57,7 +57,7 @@ def require_admin(request: Request) -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    log.info("LinkFlix ready on http://%s:%s  (ffmpeg=%s, js=%s)", config.HOST, config.PORT,
+    log.info("LinkBox ready on http://%s:%s  (ffmpeg=%s, js=%s)", config.HOST, config.PORT,
              bool(config.FFMPEG), config.JS_RUNTIME)
     pinger = asyncio.create_task(keepalive()) if config.KEEPALIVE else None
     yield
@@ -76,7 +76,7 @@ async def keepalive() -> None:
         return
     url = config.KEEPALIVE_URL + "/api/ping"
     log.info("Keep-alive: pinging %s every %.0f min", url, config.KEEPALIVE_MINUTES)
-    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "LinkFlix-keepalive"}) as c:
+    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "LinkBox-keepalive"}) as c:
         while True:
             await asyncio.sleep(config.KEEPALIVE_MINUTES * 60)
             try:
@@ -87,7 +87,7 @@ async def keepalive() -> None:
                 log.warning("Keep-alive ping failed: %s", exc)
 
 
-app = FastAPI(title="LinkFlix", version="2.0.0", lifespan=lifespan, docs_url=None if config.PUBLIC else "/docs",
+app = FastAPI(title="LinkBox", version="2.0.0", lifespan=lifespan, docs_url=None if config.PUBLIC else "/docs",
               redoc_url=None, openapi_url=None if config.PUBLIC else "/openapi.json")
 
 

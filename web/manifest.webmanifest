@@ -1,6 +1,6 @@
 {
-  "name": "LinkFlix – Video Player, Downloader & Converter",
-  "short_name": "LinkFlix",
+  "name": "LinkBox – Video Player, Downloader & Converter",
+  "short_name": "LinkBox",
   "description": "Paste any video link: watch it, download it, convert it to MP3, or get a transcript.",
   "start_url": "/",
   "display": "standalone",

@@ -45,7 +45,7 @@ def reject_drm_sites(url: str) -> None:
     host = (urlparse(url).hostname or "").lower()
     if any(host == d or host.endswith("." + d) for d in DRM_DOMAINS) or             (host.endswith("amazon.com") and "/gp/video" in url) or (host.endswith("amazon.in") and "/gp/video" in url):
         raise AppError("drm", "This service uses DRM protection.",
-                       "Paid streaming services encrypt their videos so they only play in their own apps. LinkFlix doesn't bypass DRM.", 422)
+                       "Paid streaming services encrypt their videos so they only play in their own apps. LinkBox doesn't bypass DRM.", 422)
 
 
 def _is_public_ip(ip: str) -> bool:

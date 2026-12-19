@@ -1,6 +1,6 @@
-# LinkFlix
+# LinkBox
 
-LinkFlix lets you paste a video link from YouTube, X/Twitter, TED, SoundCloud, Dailymotion, or a direct `.mp4`/`.m3u8` (1,700+ supported sites). It checks the link, then you can **stream** it in a VLC-style player or **download** it in any quality.
+LinkBox lets you paste a video link from YouTube, X/Twitter, TED, SoundCloud, Dailymotion, or a direct `.mp4`/`.m3u8` (1,700+ supported sites). It checks the link, then you can **stream** it in a VLC-style player or **download** it in any quality.
 
 This is a learning project. It shows how a real streaming and download system works end to end.
 
@@ -57,7 +57,7 @@ See **[DEPLOY.md](DEPLOY.md)**. It covers your PC + Cloudflare Tunnel, a VPS wit
 ## How it works (system design)
 
 ```
- Browser (web/)                      LinkFlix server (server/, FastAPI)                Internet
+ Browser (web/)                      LinkBox server (server/, FastAPI)                Internet
  ─────────────                       ───────────────────────────────────              ────────
  paste link ──POST /api/extract──▶ security.py  verify URL, block LAN/DRM
                                     extractor.py yt-dlp → formats, subs, meta ──────▶ site page / API
@@ -120,16 +120,16 @@ Interactive API docs: http://127.0.0.1:8000/docs
 
 1. In your normal browser, log in to the site with a **dummy / spare account**. Don't use your main account, because sites sometimes block accounts used by downloaders.
 2. Install the extension **"Get cookies.txt LOCALLY"** (Chrome/Edge) or **"cookies.txt"** (Firefox).
-3. On that site, export the cookies, then drop the file on LinkFlix's **Accounts & settings** page (key icon).
+3. On that site, export the cookies, then drop the file on LinkBox's **Accounts & settings** page (key icon).
 4. The tile turns green ("Connected"). When the login expires, upload again.
 
-Cookies live only in `cookies.txt` on your computer and are sent only to the site they belong to. LinkFlix never asks for or stores passwords.
+Cookies live only in `cookies.txt` on your computer and are sent only to the site they belong to. LinkBox never asks for or stores passwords.
 
-**TeraBox:** connect TeraBox the same way (the important cookie is `ndus`). Then paste a share link like `https://www.terabox.com/s/1…`. TeraBox has no public API, so LinkFlix imitates its web page. If TeraBox changes its site, this can break.
+**TeraBox:** connect TeraBox the same way (the important cookie is `ndus`). Then paste a share link like `https://www.terabox.com/s/1…`. TeraBox has no public API, so LinkBox imitates its web page. If TeraBox changes its site, this can break.
 
 ## DRM content: what's possible
 
-Netflix, Prime Video, Hotstar, Disney+ and Spotify protect videos with **DRM** (Widevine / PlayReady / FairPlay). The video is encrypted, and the key is only released to a licensed player inside the user's browser or app. Tools that "rip" DRM work by extracting those keys from a device's CDM. That breaks the services' terms, and circumventing DRM is illegal in many countries (e.g. US DMCA §1201, EU Copyright Directive Art. 6). So LinkFlix will not do it.
+Netflix, Prime Video, Hotstar, Disney+ and Spotify protect videos with **DRM** (Widevine / PlayReady / FairPlay). The video is encrypted, and the key is only released to a licensed player inside the user's browser or app. Tools that "rip" DRM work by extracting those keys from a device's CDM. That breaks the services' terms, and circumventing DRM is illegal in many countries (e.g. US DMCA §1201, EU Copyright Directive Art. 6). So LinkBox will not do it.
 
 Legitimate ways to work with this kind of content in your platform:
 
@@ -140,11 +140,11 @@ Legitimate ways to work with this kind of content in your platform:
 
 ## Honest limits
 
-- **DRM services** (Netflix, Prime Video, Hotstar, Disney+, Spotify…) encrypt their streams. LinkFlix refuses them on purpose; it does not bypass DRM.
+- **DRM services** (Netflix, Prime Video, Hotstar, Disney+, Spotify…) encrypt their streams. LinkBox refuses them on purpose; it does not bypass DRM.
 - **Login-only content.** Instagram, Facebook, Reddit and Vimeo often require an account. Connect one on the Accounts page (see above).
 - **TikTok** is blocked in some countries (India). Set a proxy/VPN on the Accounts & settings page.
-- **Photo posts** (Instagram/Pinterest images) aren't videos. LinkFlix says so instead of failing silently.
-- **Private, removed or region-locked videos** can't be played by anyone outside their audience, and LinkFlix tells you which case it is.
+- **Photo posts** (Instagram/Pinterest images) aren't videos. LinkBox says so instead of failing silently.
+- **Private, removed or region-locked videos** can't be played by anyone outside their audience, and LinkBox tells you which case it is.
 - Seeking at very high resolutions needs a fast connection (each seek restarts the stream).
 - This server is meant for your own computer (`127.0.0.1`). Don't expose it publicly. Download only content you own or have permission to save, and respect each site's terms.
 

@@ -4,7 +4,7 @@ TeraBox has no public API. This follows what its own web page does:
   1. open the share page          /sharing/link?surl=<id>     -> jsToken + logid in the HTML
   2. list the shared files        /share/list?shorturl=<id>   -> name, size, thumbs, dlink
   3. the 'dlink' redirects to the real file on the CDN (needs the 'ndus' login cookie)
-It returns a yt-dlp-style info dict so the rest of LinkFlix (player, proxy,
+It returns a yt-dlp-style info dict so the rest of LinkBox (player, proxy,
 download manager) works unchanged. The web API changes often; errors are explained.
 """
 from __future__ import annotations
@@ -82,7 +82,7 @@ def resolve(url: str, proxy: str | None = None) -> dict:
             if not cookie:
                 raise AppError("login", "TeraBox needs a logged-in account to open share links.",
                                "Connect TeraBox on the Accounts page (upload cookies with 'ndus'), then try again.", 403)
-            raise AppError("extract_failed", "TeraBox changed its page and LinkFlix couldn't read it.",
+            raise AppError("extract_failed", "TeraBox changed its page and LinkBox couldn't read it.",
                            "Run update.bat, or try the link again later.", 422)
         params = {"app_id": "250528", "web": "1", "channel": "dubox", "clienttype": "0", "jsToken": js_token,
                   "dp-logid": logid, "page": "1", "num": "100", "by": "name", "order": "asc", "site_referer": "",

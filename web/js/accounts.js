@@ -19,11 +19,11 @@ const UP = '<svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16" 
 function renderGate(view, toast, mode, retry) {
   if (mode === "off") {
     view.innerHTML = `<div class="section acc"><div class="acc-head"><div class="acc-ico">${KEY}</div>
-      <div><h1>Restricted area</h1><p>This section is reserved for the site owner. <a href="/">Return to LinkFlix</a></p></div></div></div>`;
+      <div><h1>Restricted area</h1><p>This section is reserved for the site owner. <a href="/">Return to LinkBox</a></p></div></div></div>`;
     return;
   }
   view.innerHTML = `<div class="section acc"><div class="acc-head"><div class="acc-ico">${KEY}</div>
-    <div><h1>Restricted area</h1><p>Owner access only. If you're not the site owner, please <a href="/">return to LinkFlix</a>.</p></div></div>
+    <div><h1>Restricted area</h1><p>Owner access only. If you're not the site owner, please <a href="/">return to LinkBox</a>.</p></div></div>
     <form class="acc-card gate" id="gate"><div class="field"><input id="tok" type="password" autocomplete="current-password" placeholder="Access key" aria-label="Access key" required></div>
     <label class="tr-follow"><input type="checkbox" id="remember"> Remember on this device</label>
     <div class="row-btns"><button class="btn-primary">Unlock</button></div></form></div>`;
@@ -51,7 +51,7 @@ export async function renderAccounts(view, toast) {
     <div class="acc-head">
       <div class="acc-ico">${KEY}</div>
       <div><h1>Accounts &amp; settings</h1>
-      <p>Unlock login-only videos (Instagram, Facebook, TikTok…) by connecting a <b>dummy account</b> through its browser cookies. LinkFlix never asks for passwords.</p></div>
+      <p>Unlock login-only videos (Instagram, Facebook, TikTok…) by connecting a <b>dummy account</b> through its browser cookies. LinkBox never asks for passwords.</p></div>
     </div>
 
     <h2 class="acc-h2">Connected sites</h2>
@@ -74,12 +74,12 @@ export async function renderAccounts(view, toast) {
           <textarea id="cookieText" spellcheck="false" placeholder="# Netscape HTTP Cookie File&#10;.instagram.com	TRUE	/	TRUE	1790000000	sessionid	…"></textarea>
           <button class="btn-primary" id="cookieSave">Save cookies</button>
         </details>
-        <p class="warn">🔒 Cookies are like a logged-in key: they stay only in <code>cookies.txt</code> on the LinkFlix server and are sent only to the site they belong to. On a public site, everyone's links use this account. Never share that file, and prefer a dummy account — sites may block accounts used by downloaders.</p>
+        <p class="warn">🔒 Cookies are like a logged-in key: they stay only in <code>cookies.txt</code> on the LinkBox server and are sent only to the site they belong to. On a public site, everyone's links use this account. Never share that file, and prefer a dummy account — sites may block accounts used by downloaders.</p>
       </div>
 
       <div class="acc-card">
         <h3>Network / proxy</h3>
-        <p class="muted">Some sites are blocked in your country (TikTok in India) or rate-limit your IP. Point LinkFlix at your own VPN/proxy. Leave empty for a direct connection.</p>
+        <p class="muted">Some sites are blocked in your country (TikTok in India) or rate-limit your IP. Point LinkBox at your own VPN/proxy. Leave empty for a direct connection.</p>
         <div class="field">
           <input id="proxy" placeholder="http://127.0.0.1:7890  or  socks5://user:pass@host:1080" spellcheck="false">
         </div>

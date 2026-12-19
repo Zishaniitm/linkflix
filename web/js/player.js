@@ -1,4 +1,4 @@
-// LinkFlix Player — a custom, VLC-style HTML5 player.
+// LinkBox Player — a custom, VLC-style HTML5 player.
 // Two playback modes come from the server:
 //   direct -> a normal file (browser seeks itself)
 //   pipe   -> a live-remuxed stream; seeking restarts the stream at ?start=<sec>

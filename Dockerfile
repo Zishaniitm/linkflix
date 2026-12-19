@@ -1,4 +1,4 @@
-# LinkFlix container: Python app + ffmpeg + Node.js (YouTube needs a JS runtime).
+# LinkBox container: Python app + ffmpeg + Node.js (YouTube needs a JS runtime).
 FROM python:3.12-slim
 
 # ffmpeg for merging/converting; node for YouTube's player challenges

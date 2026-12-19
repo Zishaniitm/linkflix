@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Starts LinkFlix on the tablet and keeps it running:
+# Starts LinkBox on the tablet and keeps it running:
 #   * the web server (restarted if it ever stops)
 #   * a free Cloudflare quick tunnel that gives it a public https address
 #   * every 2 minutes, tells the Render site that address, so it passes visitors' work here
@@ -17,7 +17,7 @@ export LINKFLIX_PUBLIC=1 LINKFLIX_HOST=127.0.0.1 LINKFLIX_PORT=8000 LINKFLIX_BEH
 bash tools/tablet/stop.sh quiet
 echo $$ > "$LOG/start.pid"
 
-echo "Updating LinkFlix and yt-dlp…"
+echo "Updating LinkBox and yt-dlp…"
 git config core.fileMode false   # chmod +x by setup.sh is not a local change
 git pull --ff-only -q || echo "  (couldn't update the code; starting the current version)"
 pip install -q -U "yt-dlp[default]" 2>/dev/null || true
@@ -34,7 +34,7 @@ while true; do
   NOW=$(date +%s)
   if [ -n "$URL" ] && { [ "$URL" != "$LAST" ] || [ "$NOW" -ge "$NEXT" ]; }; then
     echo "$URL" > "$LOG/url.txt"
-    [ "$URL" != "$LAST" ] && echo "$(date '+%F %T') LinkFlix is live at $URL"
+    [ "$URL" != "$LAST" ] && echo "$(date '+%F %T') LinkBox is live at $URL"
     if [ -n "$LINKFLIX_RELAY_TO" ] && [ -n "$LINKFLIX_ADMIN_TOKEN" ]; then
       CODE=$(curl -s -m 60 -o /dev/null -w "%{http_code}" -X POST "$LINKFLIX_RELAY_TO/api/relay" \
         -H "Content-Type: application/json" -H "X-Admin-Token: $LINKFLIX_ADMIN_TOKEN" -d "{\"url\":\"$URL\"}")

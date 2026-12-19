@@ -1,7 +1,7 @@
 # One-click deploy on Render: Dashboard -> New + -> Blueprint -> pick this repo.
 services:
   - type: web
-    name: linkflix
+    name: link-box   # -> https://link-box.onrender.com (if creating the service from this Blueprint)
     runtime: docker
     plan: free              # free sleeps when idle; the keep-alive below prevents that
     region: singapore       # closest to India; change if your visitors are elsewhere

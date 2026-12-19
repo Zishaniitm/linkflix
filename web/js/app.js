@@ -1,4 +1,4 @@
-// LinkFlix app shell: hash router, home, watch page, playlist page, downloads drawer.
+// LinkBox app shell: hash router, home, watch page, playlist page, downloads drawer.
 import { api, ApiError, esc, fmtBytes, fmtCount, fmtTime } from "./api.js";
 import { Player } from "./player.js";
 import { renderAccounts } from "./accounts.js";
@@ -496,7 +496,7 @@ function renderDownloadPanel(m) {
   panel.innerHTML = `<h3>Download</h3>
     <div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === dlTab ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
     ${body || '<div class="empty">Nothing to download here.</div>'}
-    <p class="note">Files are prepared on your LinkFlix server, then saved to your computer. Sizes are estimates. Only download content you have the right to keep.</p>`;
+    <p class="note">Files are prepared on your LinkBox server, then saved to your computer. Sizes are estimates. Only download content you have the right to keep.</p>`;
   panel.onclick = async (e) => {
     const tab = e.target.closest("[data-tab]");
     if (tab) { dlTab = tab.dataset.tab; renderDownloadPanel(m); return; }
@@ -835,7 +835,7 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
-// Opened as a share target (mobile "Share → LinkFlix") or with ?url=… : open that link right away.
+// Opened as a share target (mobile "Share → LinkBox") or with ?url=… : open that link right away.
 {
   const qs = new URLSearchParams(location.search);
   const shared = qs.get("url") || (qs.get("text") || "").match(/https?:\/\/\S+/)?.[0];
@@ -847,7 +847,7 @@ route();
 }
 pollDownloads(false);
 featuresReady.then((h) => {
-  if (!h.yt_dlp) { toast("Can't reach the LinkFlix server. Check your connection.", "err"); return; }
+  if (!h.yt_dlp) { toast("Can't reach the LinkBox server. Check your connection.", "err"); return; }
   document.getElementById("engine").textContent = `${h.sites.toLocaleString()} supported sites · yt-dlp ${h.yt_dlp}`;
   if (h.public) document.getElementById("openAccounts").hidden = h.admin === "off";
 });

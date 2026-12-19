@@ -1,6 +1,6 @@
 """Connected accounts (browser cookies) and network settings.
 
-LinkFlix never asks for passwords. To unlock login-only content you export the
+LinkBox never asks for passwords. To unlock login-only content you export the
 cookies of YOUR OWN logged-in browser session (e.g. a dummy Instagram account)
 as cookies.txt / JSON and upload them on the Accounts page. They stay in
 cookies.txt next to the app and are only sent to the site they belong to.
@@ -116,7 +116,7 @@ def _write_lines(lines: list[str]) -> None:
     if not lines:
         config.COOKIES_FILE.unlink(missing_ok=True)
         return
-    body = "# Netscape HTTP Cookie File\n# Managed by LinkFlix - keep this file private.\n\n" + "\n".join(lines) + "\n"
+    body = "# Netscape HTTP Cookie File\n# Managed by LinkBox - keep this file private.\n\n" + "\n".join(lines) + "\n"
     tmp = config.COOKIES_FILE.with_suffix(".tmp")
     tmp.write_text(body, encoding="utf-8")
     tmp.replace(config.COOKIES_FILE)

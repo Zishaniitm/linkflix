@@ -39,7 +39,7 @@ async function request(method, url, body, { signal } = {}) {
     });
   } catch (e) {
     if (e.name === "AbortError") throw e;
-    throw new ApiError("Can't reach the LinkFlix server.", "offline", "Check your internet connection and try again.");
+    throw new ApiError("Can't reach the LinkBox server.", "offline", "Check your internet connection and try again.");
   }
   let data = null;
   try { data = await res.json(); } catch { /* empty body */ }

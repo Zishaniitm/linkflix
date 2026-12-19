@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# One-time LinkFlix setup on an Android tablet/phone in Termux. Run from the linkflix folder:
+# One-time LinkBox setup on an Android tablet/phone in Termux. Run from the linkflix folder:
 #   bash tools/tablet/setup.sh
 set -e
 cd "$(dirname "$0")/../.."
@@ -7,7 +7,7 @@ echo "== 1/5 Updating Termux packages"
 pkg update -y && pkg upgrade -y -o Dpkg::Options::="--force-confnew"
 echo "== 2/5 Installing Python, ffmpeg, Node.js, Cloudflare tunnel, Rust (build tool)"
 pkg install -y python git ffmpeg nodejs-lts cloudflared rust binutils openssl curl
-echo "== 3/5 Installing LinkFlix's Python parts (first time takes 10-20 minutes: pydantic is compiled)"
+echo "== 3/5 Installing LinkBox's Python parts (first time takes 10-20 minutes: pydantic is compiled)"
 export ANDROID_API_LEVEL="$(getprop ro.build.version.sdk)"   # needed by Rust builds on Android
 pip install -r requirements-tablet.txt
 echo "== 4/5 Settings file"

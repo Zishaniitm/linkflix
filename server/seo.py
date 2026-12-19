@@ -63,7 +63,7 @@ PAGES: dict[str, dict] = {
         "sub": "Paste a link to a Reel or video post from a public account. Watch it here or save it in the best quality Instagram provides.",
         "example": "https://www.instagram.com/reel/…",
         "points": ["Reels, video posts and IGTV", "Original HD quality MP4", "Extract the audio of a Reel as MP3", "No Instagram app or login needed for you"],
-        "faq": [("Can I download Instagram Reels in HD?", "Yes. LinkFlix saves the highest quality Instagram serves for that Reel, usually 720p–1080p MP4."),
+        "faq": [("Can I download Instagram Reels in HD?", "Yes. LinkBox saves the highest quality Instagram serves for that Reel, usually 720p–1080p MP4."),
                 ("Does it work for private accounts?", "No. Only public posts can be opened. Private content stays private."),
                 ("Instagram reel download kaise kare?", "Reel ke ⋯ menu se “Copy link” karein, yahan paste karein aur Download dabayein.")]},
     "facebook-video-downloader": {
@@ -76,7 +76,7 @@ PAGES: dict[str, dict] = {
         "points": ["Public videos, Reels and fb.watch links", "HD and SD quality", "MP3 audio extraction", "Fast in-browser preview"],
         "faq": [("How do I download a Facebook video?", "Click Share → Copy link on the video, paste it here and choose a quality in the download panel."),
                 ("Why does a Facebook video not open?", "Videos shared only with friends or groups are private and can't be downloaded. Use public videos."),
-                ("Facebook video download kaise kare?", "Video ka link copy karein, LinkFlix par paste karein, aur HD ya SD quality chunkar download karein.")]},
+                ("Facebook video download kaise kare?", "Video ka link copy karein, LinkBox par paste karein, aur HD ya SD quality chunkar download karein.")]},
     "twitter-video-downloader": {
         "name": "Twitter (X) Video Downloader",
         "title": "Twitter / X Video Downloader – Save X Videos & GIFs",
@@ -123,12 +123,12 @@ PAGES: dict[str, dict] = {
     "reddit-video-downloader": {
         "name": "Reddit Video Downloader",
         "title": "Reddit Video Downloader – With Sound, MP4",
-        "desc": "Download Reddit videos with sound as MP4. LinkFlix joins Reddit's separate video and audio streams for you automatically.",
+        "desc": "Download Reddit videos with sound as MP4. LinkBox joins Reddit's separate video and audio streams for you automatically.",
         "h1": "Reddit Video Downloader", "accent": "with sound",
-        "sub": "Reddit stores video and audio separately. LinkFlix joins them, so your download always has sound.",
+        "sub": "Reddit stores video and audio separately. LinkBox joins them, so your download always has sound.",
         "example": "https://www.reddit.com/r/…/comments/…",
         "points": ["Video + audio merged automatically", "All available resolutions", "v.redd.it links", "MP3 audio option"],
-        "faq": [("Why do Reddit downloads have no sound elsewhere?", "Reddit serves audio as a separate stream. LinkFlix downloads both and merges them into one MP4."),
+        "faq": [("Why do Reddit downloads have no sound elsewhere?", "Reddit serves audio as a separate stream. LinkBox downloads both and merges them into one MP4."),
                 ("How do I download a Reddit video?", "Copy the post link, paste it here, choose a quality and download.")]},
     "vimeo-downloader": {
         "name": "Vimeo Downloader",
@@ -167,7 +167,7 @@ PAGES: dict[str, dict] = {
         "example": "https://example.com/stream/master.m3u8",
         "points": ["Master and media playlists", "Quality switching for multi-bitrate streams", "Download the stream as MP4", "Subtitles in the playlist are supported"],
         "faq": [("What is an M3U8 file?", "It's a playlist used by HLS video streaming. It points to many small video pieces that play one after another."),
-                ("How do I convert M3U8 to MP4?", "Paste the .m3u8 URL, open the download panel and choose a quality. LinkFlix joins the pieces into one MP4.")]},
+                ("How do I convert M3U8 to MP4?", "Paste the .m3u8 URL, open the download panel and choose a quality. LinkBox joins the pieces into one MP4.")]},
     "online-video-player": {
         "name": "Online Video Player",
         "title": "Online Video Player – Play Any Video Link in Your Browser",
@@ -197,7 +197,7 @@ PAGES: dict[str, dict] = {
         "sub": "Paste a video link and get a short summary, key points and an outline with timestamps, in English or हिंदी.",
         "example": "https://www.youtube.com/watch?v=…",
         "points": ["TL;DR, key points and clickable outline", "English or Hindi summaries", "Uses the captions, or AI speech-to-text when there are none", "Read the full transcript too"],
-        "faq": [("How does the AI summary work?", "LinkFlix reads the video's transcript and Claude writes a short summary with the main points and timestamps."),
+        "faq": [("How does the AI summary work?", "LinkBox reads the video's transcript and Claude writes a short summary with the main points and timestamps."),
                 ("Can I get the summary in Hindi?", "Yes. Choose हिंदी before generating the summary.")]},
     "subtitle-downloader": {
         "name": "Subtitle Downloader",
@@ -303,17 +303,17 @@ def _body(slug: str, page: dict | None) -> str:
         intro = f"<h2>How to use the {E(page['name'])}</h2>"
     else:
         steps = [("Copy any video link", "From YouTube, Instagram, TeraBox, X, Facebook, Vimeo, TikTok, Reddit, a direct .mp4 or an .m3u8 stream."),
-                 ("Paste it above", "Press <b>Play</b>. LinkFlix checks the link and finds every quality the site offers."),
+                 ("Paste it above", "Press <b>Play</b>. LinkBox checks the link and finds every quality the site offers."),
                  ("Watch, convert or download", "Stream it with a VLC-style player, download MP4/MKV in any resolution, convert to MP3/WAV/FLAC, or get the transcript and an AI summary.")]
-        faqs = [("Is LinkFlix free?", "Yes. No sign-up, no watermark."),
+        faqs = [("Is LinkBox free?", "Yes. No sign-up, no watermark."),
                 ("Which sites are supported?", "More than 1,700, including YouTube, Instagram, Facebook, X (Twitter), TikTok, TeraBox, Pinterest, Reddit, Vimeo, Dailymotion, SoundCloud and TED, plus direct video and HLS links."),
                 ("Can I convert a video to MP3?", "Yes. Every video can be saved as MP3, M4A, OPUS, WAV or FLAC."),
                 ("Can I get a transcript or summary?", "Yes. Open the Transcript tab under the player. Videos without captions can be transcribed with AI, and any transcript can be summarized."),
                 ("Video download kaise kare?", "Video ka link copy karke yahan paste karein, Play dabayein, aur Download se quality ya MP3 chunein."),
-                ("Can I download Netflix or Prime Video?", "No. Those services use DRM encryption. LinkFlix doesn't bypass DRM.")]
+                ("Can I download Netflix or Prime Video?", "No. Those services use DRM encryption. LinkBox doesn't bypass DRM.")]
         points = ["Up to 4K/8K and HDR, MP4 or MKV", "MP3, M4A, OPUS, WAV, FLAC audio", "Subtitles (SRT/VTT/TXT), transcripts and AI summaries",
                   "Resume playback, speed, volume boost, PiP, snapshots"]
-        intro = "<h2>How LinkFlix works</h2>"
+        intro = "<h2>How LinkBox works</h2>"
     steps_html = "".join(f"<li><b>{t}</b><span>{d}</span></li>" for t, d in steps)
     points_html = "".join(f"<li>{E(p)}</li>" for p in points)
     faq_html = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in faqs)

@@ -1,4 +1,4 @@
-# Putting LinkFlix online (live), SEO and traffic
+# Putting LinkBox online (live), SEO and traffic
 
 This guide covers making the site live for you and your friends, getting it on Google, and seeing your traffic.
 
@@ -28,7 +28,7 @@ All settings are listed in [.env.example](.env.example).
 
 ### A. Your PC + Cloudflare Tunnel (recommended to start)
 
-1. Run LinkFlix as usual (`run.bat`).
+1. Run LinkBox as usual (`run.bat`).
 2. Install cloudflared:
    ```powershell
    winget install --id Cloudflare.cloudflared
@@ -39,7 +39,7 @@ All settings are listed in [.env.example](.env.example).
    ```
    Share the printed `https://….trycloudflare.com` link with friends.
 4. For a permanent address with your own domain, add the domain to a free Cloudflare account. Then go to **Zero Trust → Networks → Tunnels → Create tunnel**, install the connector it shows, and add a public hostname `your-domain.com → http://localhost:8000`.
-5. Before sharing, start LinkFlix in public mode. Create a `.env`-style setup, or set these in PowerShell first:
+5. Before sharing, start LinkBox in public mode. Create a `.env`-style setup, or set these in PowerShell first:
    ```powershell
    $env:LINKFLIX_PUBLIC="1"; $env:LINKFLIX_ADMIN_TOKEN="<long random text>"; $env:LINKFLIX_SITE_URL="https://your-domain.com"; .\.venv\Scripts\python -m server
    ```
@@ -103,7 +103,7 @@ Built in already:
   - a heading, how-to steps and FAQ (including Hinglish questions);
   - structured data for Google: FAQ, WebApplication and breadcrumbs.
 - `/sitemap.xml` and `/robots.txt`.
-- Canonical links, Open Graph/Twitter cards with a share image, a web-app manifest (installable on phones, "Share → LinkFlix").
+- Canonical links, Open Graph/Twitter cards with a share image, a web-app manifest (installable on phones, "Share → LinkBox").
 - Fast pages: gzip, pre-rendered HTML, small JS.
 
 To add a page for a new keyword, add an entry to `PAGES` in [server/seo.py](server/seo.py). It shows up in the sitemap and the internal links automatically.

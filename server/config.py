@@ -1,4 +1,4 @@
-"""Central settings for LinkFlix. Values can be overridden with LINKFLIX_* env vars."""
+"""Central settings for LinkBox. Values can be overridden with LINKFLIX_* env vars."""
 from __future__ import annotations
 
 import os
@@ -46,7 +46,7 @@ HOST = os.environ.get("LINKFLIX_HOST", "0.0.0.0" if PUBLIC else "127.0.0.1")
 PORT = int(os.environ.get("PORT") or os.environ.get("LINKFLIX_PORT", "8000"))
 
 # Site identity / SEO
-SITE_NAME = os.environ.get("LINKFLIX_SITE_NAME", "LinkFlix")
+SITE_NAME = os.environ.get("LINKFLIX_SITE_NAME", "LinkBox")
 # e.g. https://linkflix.example.com. On Render the service's own URL is used automatically.
 SITE_URL = (os.environ.get("LINKFLIX_SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
 
